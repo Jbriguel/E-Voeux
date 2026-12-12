@@ -1,7 +1,13 @@
 <script>
 import { RouterLink, RouterView, useRoute } from "vue-router";
 import { ref, watchEffect } from "vue";
+import Snowfall from "@/components/fun/Snowfall.vue";
+import SantaFlyby from "@/components/fun/SantaFlyby.vue";
+import MusicToggle from "@/components/fun/MusicToggle.vue";
+import NouvelAnShow from "@/components/fun/NouvelAnShow.vue";
+import { demarrerHorloge } from "@/config/horloge";
 export default {
+  components: { Snowfall, SantaFlyby, MusicToggle, NouvelAnShow },
   setup() {
     function getUrlData() {const route = useRoute();
       console.log("data : ", route.query);
@@ -11,12 +17,17 @@ export default {
     return { getUrlData };
   },
   mounted() {
+    demarrerHorloge();
     this.getUrlData();
   },
 };
 </script>
 
 <template>
+  <Snowfall />
+  <SantaFlyby />
+  <MusicToggle />
+  <NouvelAnShow />
   <main>
     <RouterView />
   </main>
@@ -24,10 +35,6 @@ export default {
 
 <style lang="scss">
 @import "@/assets/base.css";
-@font-face {
-  font-family: "Poppins";
-  src: local("Poppins"), url(./assets/) format("truetype");
-}
 
  #here {
    margin: 0 auto;

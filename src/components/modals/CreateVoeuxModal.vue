@@ -1,5 +1,5 @@
 <template>
-  <fwb-modal @close="$emit('close')" persistent class="m-0">
+  <ModalShell persistent @close="$emit('close')">
     <template #header>
       <div class="flex items-center text-lg text-slate-700">
         {{ textesData.getLocalizedText(18) }}
@@ -15,9 +15,6 @@
           ></div>
         </div> -->
 
-        <div class="flex items-center text-xs">
-          <span>---</span>
-        </div>
       </div>
       <p class="text-sm md:text-base leading-relaxed text-gray-500 text-center">
         {{ textesData.getVoeuxText(parseInt(voeuxIndex, 10) - 1, language) }}
@@ -48,7 +45,7 @@
       <hr class="my-1" />
       <div>
         <div class="grid-cols-1">
-          <label class="text-slate-700" for="langselect">Choisir une langue / Choose a language
+          <label class="text-slate-700" for="langselect">{{ textesData.getLocalizedText(28) }}
             <i class="fas fa-hand-point-down cligno" style="color: darkgreen"></i><i
               class="far fa-hand-point-down cligno1" style="color: red"></i><i class="fas fa-hand-point-down cligno2"
               style="color: darkgreen"></i></label>
@@ -63,36 +60,19 @@
             <label for="voeuxListe" class="text-slate-700">   {{ textesData.getLocalizedText(7) }}</label>
             <select v-model="voeuxIndex"
               class="voeuxListe px-4 py-3 w-full text-slate-700 rounded-md bg-gray-100 border-transparent focus:border-gray-300 focus:bg-gray-100 focus:ring-0 text-sm">
-              <option value="1" selected>Voeux #1</option>
-              <option value="2">Voeux #2</option>
-              <option value="3">Voeux #3</option>
-              <option value="4">Voeux #4</option>
-              <option value="5">Voeux #5</option>
-              <option value="6">Voeux #6</option>
-              <option value="7">Voeux #7</option>
-              <option value="8">Voeux #8</option>
-              <option value="9">Voeux #9</option>
-              <option value="10">Voeux #10</option>
+              <option v-for="(n, i) in voeuxMenu" :key="n" :value="n">{{ textesData.getLocalizedText(theme === 'noel' ? 52 : 53) }} · {{ i + 1 }}</option>
             </select>
           </div>
           <div class="grid-cols-1 md:col-span-2 xl:col-span-3">
             <label for="imagesListe" class="text-slate-700">   {{ textesData.getLocalizedText(6) }}</label>
             <select v-model="imageIndex"
               class="imagesListe px-4 py-3 w-full text-slate-700 rounded-md bg-gray-100 border-transparent focus:border-gray-300 focus:bg-gray-100 focus:ring-0 text-sm">
-              <option value="1" selected>Image #1</option>
-              <option value="2">Image #2</option>
-              <option value="3">Image #3</option>
-              <option value="4">Image #4</option>
-              <option value="5">Image #5</option>
-              <option value="6">Image #6</option>
-              <option value="7">Image #7</option>
-              <option value="8">Image #8</option>
-              <option value="9">Image #9</option>
-              <option value="10">Image #10</option>
-              <option value="11">Image #11</option>
-              <option value="12">Image #12</option>
-              <option value="13">Image #13</option>
-              <option value="14">Image #14</option>
+              <optgroup :label="textesData.getLocalizedText(52)">
+                <option v-for="(c, i) in cartesNoel" :key="c.id" :value="String(c.id)">{{ textesData.getLocalizedText(54) }} {{ i + 1 }}</option>
+              </optgroup>
+              <optgroup :label="textesData.getLocalizedText(53)">
+                <option v-for="(c, i) in cartesAn" :key="c.id" :value="String(c.id)">{{ textesData.getLocalizedText(54) }} {{ i + 1 }}</option>
+              </optgroup>
             </select>
           </div>
         </div>
@@ -109,8 +89,8 @@
         <div class="w-full flex items-center justify-center my-2  p-1">
 
           <ShareNetwork v-if="isShared() == true" network="whatsapp" :url="genereLien()" title="E-Voeux"
-            :description="`Un vœu vous attend de la part de ${prenom} pour célébrer la nouvelle année ! Cliquez sur le lien ci-dessous pour découvrir ce message spécial de Nouvel An et débuter 2025 avec des émotions chaleureuses et positives.`"
-            media="../../assets/evoeux.jpg" class="w-full m-2">
+            :description="`Un vœu vous attend de la part de ${prenom} pour célébrer Noël et la nouvelle année ! Cliquez sur le lien ci-dessous pour découvrir ce message spécial de Nouvel An et débuter ${annee} avec des émotions chaleureuses et positives.`"
+            media="https://e-voeux.web.app/evoeux.jpg" class="w-full m-2">
 
             <button data-action="share/whatsapp/share"
               class="animate-pulse sm:h-14 w-full h-12 px-2 text-center text-white rounded-md bg-green-400 hover:bg-green-500">
@@ -126,8 +106,8 @@
 
           <!-- Partage sur Facebook -->
           <ShareNetwork v-if="isShared()" network="facebook" :url="genereLien()" title="E-Voeux"
-            :description="`Un vœu vous attend de la part de ${prenom} pour célébrer la nouvelle année ! Cliquez sur le lien ci-dessous pour découvrir ce message spécial de Nouvel An et débuter 2025 avec des émotions chaleureuses et positives.`"
-            media="../../assets/evoeux.jpg" class="w-full m-2">
+            :description="`Un vœu vous attend de la part de ${prenom} pour célébrer Noël et la nouvelle année ! Cliquez sur le lien ci-dessous pour découvrir ce message spécial de Nouvel An et débuter ${annee} avec des émotions chaleureuses et positives.`"
+            media="https://e-voeux.web.app/evoeux.jpg" class="w-full m-2">
             <button data-action="share/facebook/share"
               class="animate-pulse sm:h-14 w-full h-12 px-2 text-center text-white rounded-md bg-blue-600 hover:bg-blue-700">
               {{ textesData.getLocalizedText(14) }} <i class="fab fa-facebook"></i>
@@ -152,105 +132,38 @@
         </fwb-button>
       </div>
     </template>
-  </fwb-modal>
+  </ModalShell>
 </template>
 <script>
 import { ref, reactive, watchEffect, computed, onMounted } from "vue";
-import { FwbButton, FwbModal, FwbSelect } from "flowbite-vue";
+import { FwbButton, FwbSelect } from "flowbite-vue";
+import ModalShell from "../fun/ModalShell.vue";
 import { textesDataStore } from "@/stores";
+import { ANNEE } from "@/config/saison";
+import { CARTES, VOEUX_PAR_THEME, urlCarte as getImageUrl, themeDeCarte } from "@/config/cartes";
 export default {
   name: "CreateVoeuxModal",
   props: {},
 
   setup(props) {
-    function getImageUrl(index) {
-      const ind = parseInt(index, 10);
-      return imagesState.data[ind - 1].image;
-    }
     const imageIndex = ref("1");
     let imageUrl = null;
     const imageBaseUrl = "";
     const textesData = ref(textesDataStore());
 
-    let imagesState = reactive({ data: [] });
-    watchEffect(async () => {
-      imagesState.data = [
-        {
-          key: 1,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_1.jpeg`))
-            .default,
-        },
-        {
-          key: 2,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_2.jpeg`))
-            .default,
-        },
-        {
-          key: 3,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_3.jpeg`))
-            .default,
-        },
-        {
-          key: 4,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_4.jpeg`))
-            .default,
-        },
-        {
-          key: 5,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_5.jpeg`))
-            .default,
-        },
-        {
-          key: 6,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_6.jpeg`))
-            .default,
-        }, {
-          key: 7,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_7.jpeg`))
-            .default,
-        }, {
-          key: 8,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_8.jpeg`))
-            .default,
-        }, {
-          key: 9,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_9.jpeg`))
-            .default,
-        }, {
-          key: 10,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_10.jpeg`))
-            .default,
-        }, {
-          key: 11,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_11.jpeg`))
-            .default,
-        }, {
-          key: 12,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_12.jpeg`))
-            .default,
-        }, {
-          key: 13,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_13.jpeg`))
-            .default,
-        }, {
-          key: 14,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_14.jpeg`))
-            .default,
-        }
-      ];
 
-      // logo.value = (
-      //   await import(/* @vite-ignore */ `@/assets/images/imgs/image_1.png`)
-      // ).default;
-    });
-
-    return { textesData, imageBaseUrl, imageUrl, imageIndex, imagesState, getImageUrl };
+    const cartesNoel = CARTES.filter((c) => c.theme === "noel");
+    const cartesAn = CARTES.filter((c) => c.theme === "an");
+    // Les vœux proposés suivent le thème de l'image choisie (Noël ↔ Nouvel An).
+    const theme = computed(() => themeDeCarte(imageIndex.value));
+    const voeuxMenu = computed(() => VOEUX_PAR_THEME[theme.value].map(String));
+    return { textesData, imageBaseUrl, imageUrl, imageIndex, getImageUrl, voeuxMenu, theme, cartesNoel, cartesAn, annee: ANNEE };
   },
   mounted() { },
   data() {
     return {
       language: "fr",
-      voeuxIndex: "1",
+      voeuxIndex: "11",
       prenom: "",
       showCopiedMessage: false,
       showErrorCopiedMessage:false,
@@ -345,8 +258,13 @@ export default {
       }
     },
   },
-  watch: {},
-  components: { FwbModal, FwbSelect },
+  watch: {
+    // Si on change de thème d'image, on propose directement un vœu du même thème.
+    voeuxMenu(liste) {
+      if (!liste.includes(this.voeuxIndex)) this.voeuxIndex = liste[0];
+    },
+  },
+  components: { ModalShell, FwbSelect },
 };
 </script>
 

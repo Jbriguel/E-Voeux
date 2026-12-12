@@ -1,7 +1,7 @@
 <template>
-  <fwb-modal @click="$emit('close')" class="my-2">
+  <ModalShell @close="$emit('close')">
     <template #header>
-      <div class="flex items-center text-lg text-slate-900">Partager le vœux</div>
+      <div class="flex items-center text-lg text-slate-900">{{ textesData.getLocalizedText(27) }}</div>
     </template>
     <template #body>
       <div class="w-full p-1 mx-2">
@@ -19,8 +19,8 @@
         network="whatsapp"
         :url="link"
         title="E-Voeux"
-        :description="`Un vœu vous attend de la part de ${prenom} pour célébrer la nouvelle année ! Cliquez sur le lien ci-dessous pour découvrir ce message spécial de Nouvel An et débuter 2025 avec des émotions chaleureuses et positives.`"
-        media="../../assets/evoeux.jpg"
+        :description="`Un vœu vous attend de la part de ${prenom} pour célébrer Noël et la nouvelle année ! Cliquez sur le lien ci-dessous pour découvrir ce message spécial de Nouvel An et débuter ${annee} avec des émotions chaleureuses et positives.`"
+        media="https://e-voeux.web.app/evoeux.jpg"
       >
         <button
           data-action="share/whatsapp/share"
@@ -37,12 +37,14 @@
      </div>
     </template>
 
-  </fwb-modal>
+  </ModalShell>
 </template>
 <script>
 import { ref, reactive, watchEffect, computed } from "vue";
-import { FwbButton, FwbModal } from "flowbite-vue";
+import { FwbButton } from "flowbite-vue";
+import ModalShell from "../fun/ModalShell.vue";
 import { textesDataStore } from "@/stores";
+import { ANNEE } from "@/config/saison";
 export default {
   name: "ShowLinkSharedModal",
   props: {
@@ -59,7 +61,7 @@ export default {
   setup(props) {
     const textesData = ref(textesDataStore());
     watchEffect(async () => {});
-    return { textesData };
+    return { textesData, annee: ANNEE };
   },
   mounted() {},
   data() {
@@ -67,6 +69,6 @@ export default {
   },
   methods: {},
   watch: {},
-  components: { FwbButton, FwbModal },
+  components: { FwbButton, ModalShell },
 };
 </script>

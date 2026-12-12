@@ -9,6 +9,7 @@ import { getVoeuxFormOnline, saveVoeux, printTime } from "../js/firebase/firbase
 import linkCopyModal from "../components/modals/linkCopyModal.vue";
 
 import { textesDataStore } from "@/stores";
+import { CARTES, urlCarte as getImageUrl } from "@/config/cartes";
 export default {
   name: "AddUserView",
   props: {},
@@ -16,89 +17,20 @@ export default {
   setup(props) {
     const targetRef = ref(null);
     const textesData = ref(textesDataStore());
-    function getImageUrl(index) {
-      const ind = parseInt(index, 10);
-      return imagesState.data[ind-1].image;
-    }
     const imageIndex = ref("1");
     const prenom = ref("");
     const monVoeux = ref("");
 
-    let imagesState = reactive({ data: [] });
 
-    watchEffect(async () => {
-      imagesState.data = [
-        {
-          key: 1,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_1.jpeg`))
-            .default,
-        },
-        {
-          key: 2,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_2.jpeg`))
-            .default,
-        },
-        {
-          key: 3,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_3.jpeg`))
-            .default,
-        },
-        {
-          key: 4,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_4.jpeg`))
-            .default,
-        },
-        {
-          key: 5,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_5.jpeg`))
-            .default,
-        },
-        {
-          key: 6,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_6.jpeg`))
-            .default,
-        }, {
-          key: 7,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_7.jpeg`))
-            .default,
-        }, {
-          key: 8,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_8.jpeg`))
-            .default,
-        }, {
-          key: 9,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_9.jpeg`))
-            .default,
-        }, {
-          key: 10,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_10.jpeg`))
-            .default,
-        } , {
-          key: 11,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_11.jpeg`))
-            .default,
-        }  , {
-          key: 12,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_12.jpeg`))
-            .default,
-        } , {
-          key: 13,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_13.jpeg`))
-            .default,
-        } , {
-          key: 14,
-          image: (await import(/* @vite-ignore */ `@/assets/images/imgs/img_14.jpeg`))
-            .default,
-        } 
-      ];
-    });
-    return { getImageUrl, imagesState, imageIndex, prenom, monVoeux,textesData };
+    return { getImageUrl, cartesNoel: CARTES.filter((c) => c.theme === "noel"), cartesAn: CARTES.filter((c) => c.theme === "an"), imageIndex, prenom, monVoeux,textesData };
   },
   mounted() {},
   data() {
     return {
       showLoader: false,
       showLink: false,
+      erreurEnvoi: false,
+      erreurChamps: false,
       isLoading: false,
       fullPage: true,
       idVoeux: new Date().toLocaleTimeString(),
@@ -113,12 +45,20 @@ export default {
     Loading,
     linkCopyModal,
   },
+  watch: {
+    prenom() { this.erreurChamps = false; },
+    monVoeux() { this.erreurChamps = false; },
+  },
   methods: {
 //  e.preventDefault();
 checkForm: async function (e) {
+  if (this.isLoading) return;
+  this.erreurChamps = false;
   if (this.prenom.trim() !== "" && this.monVoeux.trim() !== "") { 
     this.isLoading = true;
-    this.idVoeux = this.prenom.replace(/\s+/g, '')+"."+printTime();
+    this.erreurEnvoi = false;
+    // Identifiant sûr pour Firestore et l'URL : lettres et chiffres uniquement (pas de / & # ? espaces)
+    this.idVoeux = (this.prenom.trim().replace(/[^\p{L}\p{N}]/gu, '') || "voeu") + "." + printTime();
     try {
       let value = await saveVoeux(this.idVoeux, this.monVoeux, this.prenom, this.imageIndex);
       if (value !== null) {
@@ -127,17 +67,19 @@ checkForm: async function (e) {
          console.log("idVoeuxf : ", this.idVoeux);
       } else {
         this.showLink = false;
+        this.erreurEnvoi = true;
         console.log("erreur idVoeux : ");
       }
     } catch (error) {
       console.error("Erreur lors de la sauvegarde des vœux :", error);
       this.showLink = false;
+      this.erreurEnvoi = true;
     } finally {
       console.log("ended "); 
       this.isLoading = false;
     }
   } else {
-    console.log("erreur, champs requis.");
+    this.erreurChamps = true;
     this.isLoading = false;
   }
 },
@@ -154,7 +96,7 @@ checkForm: async function (e) {
       }, 5000);
     },
     genereLien() {
-      this.lienPartage = `https://e-voeux.web.app/?m=${this.imageIndex}&v=202&l=en&p=${encodeURIComponent(this.prenom)}&s=${this.idVoeux}`;
+      this.lienPartage = `https://e-voeux.web.app/?m=${this.imageIndex}&v=202&l=en&p=${encodeURIComponent(this.prenom)}&s=${encodeURIComponent(this.idVoeux)}`;
 
       return this.lienPartage;
     },
@@ -172,18 +114,18 @@ checkForm: async function (e) {
       src="@/assets/images/bg/bg_6.jpg"
       loading="lazy"
       alt="Photo"
-      class="w-full h-full object-cover object-center absolute inset-0"
+      class="fixed inset-0 h-full w-full object-cover object-center"
     />
 
 
-    <div class="snow2 absolute inset-0 "></div>
+    <div class="fixed inset-0 bg-slate-900/25 pointer-events-none"></div>
     <!-- <div class="snow mix-blend-multiply absolute inset-0 bg-slate-900 bg-opacity-30">
       <div></div>
     </div> -->
     <div class="h-full w-full flex flex-col bg-transparent z-10 relative">
       <header>
         <nav
-          class="w-full fixed top-0 flex items-center justify-between p-1 bg-gray-900 bg-opacity-40 text-white"
+          class="fixed top-0 z-20 flex w-full items-center justify-between bg-gray-900/40 p-1 text-white backdrop-blur-md"
         >
           <span class="navbar-brand text-white-50 font-medium ml-3"
             ><i class="fab fa-edge"></i>-<i class="fab fa-vimeo-v"></i>oeux</span
@@ -215,81 +157,99 @@ checkForm: async function (e) {
               >
             </p>
             <!--  -->
-            <div class="xl:container grid gap-4 md:mx-auto mx-1 xl:grid-cols-5">
-              <!--  -->
-              <div
-                class="w-full xl:col-span-2 rounded-md md:my-4 flex items-center justify-center"
-              >
-                <img
-                  :src="getImageUrl(imageIndex)"
-                  alt=""
-                  class="block object-cover object-center w-full mx-5 md:h-full h-72 rounded-lg border-2 shadow-soft-md border-slate-100 bg-clip-border"
-                />
+            <div class="mx-auto grid max-w-5xl gap-6 xl:grid-cols-5">
+              <!-- Aperçu en direct de la carte -->
+              <div class="xl:col-span-2">
+                <div class="relative overflow-hidden rounded-2xl border border-white/30 shadow-2xl">
+                  <img
+                    :src="getImageUrl(imageIndex)"
+                    alt=""
+                    class="block h-72 w-full object-cover object-center xl:h-96"
+                  />
+                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-4 pb-3 pt-12 text-white">
+                    <p class="line-clamp-4 text-center text-sm leading-snug">
+                      {{ monVoeux.trim() || textesData.getLocalizedText(22) }}
+                    </p>
+                    <p v-if="prenom.trim()" class="mt-1 text-right text-xs italic opacity-90">→ {{ prenom }}</p>
+                  </div>
+                </div>
               </div>
-              <!--  -->
-              <div class="w-full px-1 py-5 rounded-md md:px-4 xl:col-span-3">
-                <form method="post" class="self-stretch space-y-1">
-                  <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-4 mt-4">
-                    <div class="grid-cols-1 md:col-span-2 xl:col-span-3">
-                      <label for="imagesListe" class="text-slate-100"
-                        >  {{ textesData.getLocalizedText(6) }}</label
-                      >
-                      <select
-                        v-model="imageIndex"
-                        class="imagesListe px-4 py-3 w-full text-slate-700 rounded-md bg-gray-100 border-transparent focus:border-gray-300 focus:bg-gray-100 focus:ring-0 text-sm"
-                      >
-                        <option value="1" selected>Image #1</option>
-                        <option value="2">Image #2</option>
-                        <option value="3">Image #3</option>
-                        <option value="4">Image #4</option>
-                        <option value="5">Image #5</option>
-                        <option value="6">Image #6</option>
-                        <option value="7">Image #7</option>
-                        <option value="8">Image #8</option>
-                        <option value="9">Image #9</option> 
-                        <option value="10">Image #10</option> 
-                        <option value="11">Image #11</option> 
-                        <option value="12">Image #12</option> 
-                        <option value="13">Image #13</option> 
-                        <option value="14">Image #14</option> 
 
+              <!-- Formulaire -->
+              <div class="xl:col-span-3">
+                <form
+                  novalidate
+                  class="space-y-4 rounded-2xl border border-white/20 bg-slate-900/50 p-4 shadow-xl backdrop-blur-md sm:p-6"
+                  @submit.prevent="checkForm"
+                >
+                  <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label for="imagesListe" class="mb-1 block text-sm text-slate-100">{{ textesData.getLocalizedText(6) }}</label>
+                      <select
+                        id="imagesListe"
+                        v-model="imageIndex"
+                        class="w-full rounded-lg border-transparent bg-gray-100 px-4 py-3 text-sm text-slate-700 focus:border-blue-400 focus:ring focus:ring-blue-300/40"
+                      >
+                        <optgroup :label="textesData.getLocalizedText(52)">
+                          <option v-for="(c, i) in cartesNoel" :key="c.id" :value="String(c.id)">{{ textesData.getLocalizedText(54) }} {{ i + 1 }}</option>
+                        </optgroup>
+                        <optgroup :label="textesData.getLocalizedText(53)">
+                          <option v-for="(c, i) in cartesAn" :key="c.id" :value="String(c.id)">{{ textesData.getLocalizedText(54) }} {{ i + 1 }}</option>
+                        </optgroup>
                       </select>
                     </div>
-                    <div class="grid-cols-1 md:col-span-2 xl:col-span-3">
-                      <label for="prenom" class="text-slate-100">  {{ textesData.getLocalizedText(8) }}</label>
+                    <div>
+                      <label for="prenom" class="mb-1 block text-sm text-slate-100">{{ textesData.getLocalizedText(8) }}</label>
                       <input
                         v-model="prenom"
                         id="prenom"
                         type="text"
+                        maxlength="40"
+                        autocomplete="given-name"
                         :placeholder="textesData.getLocalizedText(8)"
-                        required
-                        class="w-full py-3 placeholder-gray-400/70 text-slate-700 bg-gray-100 rounded-md border-2 focus:border-blue-400 focus:outline-none focus:ring focus:ring-blue-300 focus:ring-opacity-40"
+                        class="w-full rounded-lg border-transparent bg-gray-100 px-4 py-3 text-sm text-slate-700 placeholder-gray-400/70 focus:border-blue-400 focus:ring focus:ring-blue-300/40"
                       />
                     </div>
                   </div>
-                  <div class="grid-cols-1 md:col-span-2 xl:col-span-3 ">
-                    <textarea
-                      v-model="monVoeux"
-                      :placeholder="textesData.getLocalizedText(22)"
-                      class="block mt-2 w-full placeholder-gray-400/70 text-slate-700 rounded-lg border border-gray-200 bg-gray-100 px-4 h-60 py-2 focus:border-blue-400 focus:outline-none focus:ring focus:ring-blue-300 focus:ring-opacity-40"
-                      required
-                    ></textarea>
 
-                    <p class="mt-3 text-xs text-gray-200">
-                      {{ textesData.getLocalizedText(23) }}
-                    </p>
+                  <div>
+                    <label for="monVoeux" class="sr-only">{{ textesData.getLocalizedText(22) }}</label>
+                    <textarea
+                      id="monVoeux"
+                      v-model="monVoeux"
+                      maxlength="500"
+                      :placeholder="textesData.getLocalizedText(22)"
+                      class="block h-48 w-full rounded-lg border-transparent bg-gray-100 px-4 py-3 text-sm text-slate-700 placeholder-gray-400/70 focus:border-blue-400 focus:ring focus:ring-blue-300/40"
+                    ></textarea>
+                    <div class="mt-1 flex items-start justify-between gap-3 text-xs text-gray-200">
+                      <p>{{ textesData.getLocalizedText(23) }}</p>
+                      <span class="shrink-0 tabular-nums" aria-live="off">{{ monVoeux.length }}/500</span>
+                    </div>
                   </div>
-                  <div class="text-center m-2 px-5">
-                    <a type="submit" value="Submit" @click.prevent="checkForm">
-                      <createvoeuxbtn
-                        :btnLinkTo="''"
-                        :btnTexte="textesData.getLocalizedText(24)"
-                    /></a>
+
+                  <p
+                    v-if="erreurChamps || erreurEnvoi"
+                    class="mx-auto w-fit rounded-md bg-red-900/80 px-3 py-1 text-center font-medium text-white"
+                    role="alert"
+                  >
+                    {{ textesData.getLocalizedText(erreurChamps ? 37 : 26) }}
+                  </p>
+
+                  <div class="text-center">
+                    <button
+                      type="submit"
+                      :disabled="isLoading"
+                      class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-red-500 to-rose-700 px-6 py-3 font-semibold text-white shadow-lg transition hover:brightness-110 active:scale-95 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+                    >
+                      <svg v-if="isLoading" class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity="0.3" />
+                        <path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                      </svg>
+                      {{ textesData.getLocalizedText(isLoading ? 38 : 24) }}
+                    </button>
                   </div>
                 </form>
               </div>
-
-              <!--  -->
             </div>
 
             <!--  -->
@@ -307,33 +267,10 @@ checkForm: async function (e) {
 
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Mountains+of+Christmas&display=swap");
-@import "@/assets/snow_2.css";
 .topText {
   font-family: "Mountains of Christmas", serif;
 }
-/* 
-.snow {
-  
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-image: url("data:image/svg+xml,%3Csvg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 50 50' style='enable-background:new 0 0 50 50%3B' xml:space='preserve'%3E%3Cstyle type='text/css'%3E.st1%7Bopacity:0.3%3Bfill:%23FFFFFF%3B%7D.st3%7Bopacity:0.1%3Bfill:%23FFFFFF%3B%7D%3C/style%3E%3Ccircle class='st1' cx='5' cy='8' r='1'/%3E%3Ccircle class='st1' cx='38' cy='3' r='1'/%3E%3Ccircle class='st1' cx='12' cy='4' r='1'/%3E%3Ccircle class='st1' cx='16' cy='16' r='1'/%3E%3Ccircle class='st1' cx='47' cy='46' r='1'/%3E%3Ccircle class='st1' cx='32' cy='10' r='1'/%3E%3Ccircle class='st1' cx='3' cy='46' r='1'/%3E%3Ccircle class='st1' cx='45' cy='13' r='1'/%3E%3Ccircle class='st1' cx='10' cy='28' r='1'/%3E%3Ccircle class='st1' cx='22' cy='35' r='1'/%3E%3Ccircle class='st1' cx='3' cy='21' r='1'/%3E%3Ccircle class='st1' cx='26' cy='20' r='1'/%3E%3Ccircle class='st1' cx='30' cy='45' r='1'/%3E%3Ccircle class='st1' cx='15' cy='45' r='1'/%3E%3Ccircle class='st1' cx='34' cy='36' r='1'/%3E%3Ccircle class='st1' cx='41' cy='32' r='1'/%3E%3C/svg%3E");
-  background-position: 0px 0px;
-  animation: animatedBackground 10s linear infinite;
-}
 
-.snow div {
-  width: 100%;
-  height: 100%;
-  background-image: url("data:image/svg+xml,%3Csvg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 50 50' style='enable-background:new 0 0 50 50%3B' xml:space='preserve'%3E%3Cstyle type='text/css'%3E.st1%7Bopacity:0.7%3Bfill:%23FFFFFF%3B%7D.st3%7Bopacity:0.1%3Bfill:%23FFFFFF%3B%7D%3C/style%3E%3Ccircle class='st3' cx='4' cy='14' r='1'/%3E%3Ccircle class='st3' cx='43' cy='3' r='1'/%3E%3Ccircle class='st3' cx='31' cy='30' r='2'/%3E%3Ccircle class='st3' cx='19' cy='23' r='1'/%3E%3Ccircle class='st3' cx='37' cy='22' r='1'/%3E%3Ccircle class='st3' cx='43' cy='16' r='1'/%3E%3Ccircle class='st3' cx='8' cy='45' r='1'/%3E%3Ccircle class='st3' cx='29' cy='39' r='1'/%3E%3Ccircle class='st3' cx='13' cy='37' r='1'/%3E%3Ccircle class='st3' cx='47' cy='32' r='1'/%3E%3Ccircle class='st3' cx='15' cy='4' r='2'/%3E%3Ccircle class='st3' cx='9' cy='27' r='1'/%3E%3Ccircle class='st3' cx='30' cy='9' r='1'/%3E%3Ccircle class='st3' cx='25' cy='15' r='1'/%3E%3Ccircle class='st3' cx='21' cy='45' r='2'/%3E%3Ccircle class='st3' cx='42' cy='45' r='1'/%3E%3C/svg%3E");
-  background-position: 0px 0px;
-  animation: animatedBackground 15s linear infinite;
-} */
 
-@keyframes animatedBackground {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 0px 300px;
-  }
-}
+
 </style>

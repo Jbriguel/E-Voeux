@@ -1,8 +1,5 @@
-import { visiteurCollection, paysCollection, db, personnalVoeuxCollection } from "./firebase";
-import { addDoc, setDoc, doc, getDocs, collection, query , getDoc} from "firebase/firestore";
-import { ipSetSave, ipIsSave } from "../cookie/cookieManager";
-import { getVisIpAddr } from "../functions/allFonctions";
-import { userInfosConverter, userInfos } from "./userInfosConverter";
+import { db, personnalVoeuxCollection } from "./firebase";
+import { setDoc, doc, getDocs, collection, query, where, getDoc } from "firebase/firestore";
 import { voeuxData, voeuxDataConverter } from "./voeuxConverter";
 
 //Ajouter un document
@@ -14,66 +11,6 @@ async function saveData_ToCollection(collectionName, value, idDoc, convertor) {
     // await setDoc(doc(db, collectionName, idDoc), value, { merge: true });
     await setDoc(ref, value)
     return true;
-}
-
-async function UserInfos_existe(collectionRef, idDoc) {
-    var dataList = [];
-    // filtrer where id correspond
-    const q = query(collection(db, collectionRef), where('ip', '==', idDoc))
-    const querySnap = await getDocs(q);
-
-    querySnap.forEach((doc) => {
-        dataList.push(doc.data())
-    });
-
-    if (dataList.length > 0) {
-        return true;
-    }
-    else {
-        return false;
-    }
-}
-
-
-
-export function saveUserProvide() {
-
-    //Verifier si les infos ont déjà été sauvegarder
-    // pour ipIsSave == true , c'est oui
-    //Dans le cas contraire, faudra sauvegarder
-    var isSave = ipIsSave();
-    if (isSave == false) {
-        getVisIpAddr().then(function (data) {
-            console.log("donnees :", data)
-            //   "ip": "",
-            //   "city": "Bamako",
-            //   "region": "Bamako",
-            //   "country": "ML",
-            if (data != null) {
-                const userData = new userInfos(data.ip, data.city, data.region, data.country);
-                // console.log("userdata =>",userData.toString());
-                // Ajouter des infos dans la collections visiteurCollection
-                saveData_ToCollection(visiteurCollection, userData, data.ip, userInfosConverter).then(function () { console.log('user saved'); });
-                //marquer sauvegarde comme ok
-                ipSetSave(true);
-            }
-        });
-    } else {
-
-        getVisIpAddr().then(function (data) {
-            const userData = new userInfos(data.ip, data.city, data.region, data.country);
-            // console.log("userdata =>",userData.toString());
-            UserInfos_existe(visiteurCollection, data.ip).then(function (value) {
-                if (value == false) {
-                    //Ajouter des infos dans la collections visiteurCollection
-                    saveData_ToCollection(visiteurCollection, userData, data.ip).then(function () { console.log('user saved'); });
-                }
-
-            });
-
-        });
-
-    }
 }
 
 //-------------------------------------------------------//
@@ -120,29 +57,29 @@ export function printTime() {
     return   Date.now();
 }
 
-export async function saveVoeux(idVoeux,msgVoeux, prenom, imageIndex) {
-   
-    let isOk = false;
-    const leVoeux = new voeuxData(idVoeux, prenom, imageIndex, msgVoeux);
-    saveData_ToCollection(personnalVoeuxCollection, leVoeux, idVoeux, voeuxDataConverter)
-        .then(function (e) {
-            console.log('voeux saved');
-            isOk = true;
-        })
-        .catch(function () {
-            console.log('voeux no saved');
-            isOk = false;
-        }).finally(function () {
-            if (isOk == true) {
-                console.log('is ok');
-                return idVoeux;
-            }
-            else {
-                console.log('is no ok');
-                return null;
-            }
-        });
+// Délai maximum d'attente de l'écriture : au-delà, l'envoi est considéré comme échoué.
+const DELAI_MAX_ECRITURE_MS = 15000;
 
+// Retourne l'identifiant si l'écriture a réussi, null sinon (échec ou délai dépassé).
+export async function saveVoeux(idVoeux, msgVoeux, prenom, imageIndex) {
+    const leVoeux = new voeuxData(idVoeux, prenom, imageIndex, msgVoeux);
+    let minuteur;
+    const delai = new Promise((_, rejeter) => {
+        minuteur = setTimeout(() => rejeter(new Error('delai depasse')), DELAI_MAX_ECRITURE_MS);
+    });
+    try {
+        await Promise.race([
+            saveData_ToCollection(personnalVoeuxCollection, leVoeux, idVoeux, voeuxDataConverter),
+            delai,
+        ]);
+        console.log('voeux saved');
+        return idVoeux;
+    } catch (error) {
+        console.error('voeux not saved', error);
+        return null;
+    } finally {
+        clearTimeout(minuteur);
+    }
 }
 
 export async function getVoeuxData(idVoeux) {

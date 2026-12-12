@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# Les liens personnalisés (?m=…&s=…) ne sont pas indexés.
+Disallow: /*?
+
+Sitemap: https://e-voeux.web.app/sitemap.xml

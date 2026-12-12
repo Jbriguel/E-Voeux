@@ -1,31 +1,23 @@
 <template>
   <footer
-    class="  w-full bottom-0 flex justify-center pt-1 space-x-2 align-center p-1 bg-gray-900 bg-opacity-40 text-gray-300">
-    <div class="text-center items-center text-sm md:text-base">
-      <i class="far fa-copyright text-secondary"></i>&nbsp; {{ textesData.getLocalizedText(3) }}
-      <i class="fab fa-empire fa-spin"></i> &amp; Joseph Briguel
-      <i class="fab fa-battle-net fa-spin"></i>. {{ textesData.getLocalizedText(4) }}
-      <i class="far fa-registered text-secondary"></i>
-    </div>
+    class="z-20 flex w-full justify-center bg-gray-900/40 px-3 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] text-gray-200 backdrop-blur-md"
+  >
+    <p class="text-center text-[11px] leading-tight sm:text-sm">
+      <i class="far fa-copyright text-secondary"></i>&nbsp;{{ textesData.getLocalizedText(3) }}
+      <i class="fab fa-empire fa-spin hidden sm:inline"></i> &amp; Joseph Briguel
+      <i class="fab fa-battle-net fa-spin hidden sm:inline"></i>. {{ textesData.getLocalizedText(4) }}
+    </p>
   </footer>
 </template>
 
 <script>
-
-import { ref, reactive, watchEffect, computed } from "vue";
+import { ref } from "vue";
 import { textesDataStore } from "@/stores";
 export default {
-  name: "AddUserView",
-  props: {},
-
-  setup(props) {
-    const targetRef = ref(null);
+  name: "PageFooter",
+  setup() {
     const textesData = ref(textesDataStore());
-    
-
     return { textesData };
   },
 };
 </script>
-
-<style></style>
