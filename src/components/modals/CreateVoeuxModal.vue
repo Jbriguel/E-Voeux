@@ -7,40 +7,43 @@
     </template>
 
     <template #body>
-      <!-- Aperçu : c'est ce que la personne recevra -->
-      <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" :aria-label="t(64)">
-        <div class="relative">
-          <img :src="getImageUrl(imageIndex)" alt="" class="block h-40 w-full object-cover object-center sm:h-44" />
-          <div class="langues" role="radiogroup" aria-label="Language">
-            <button v-for="l in LANGUES" :key="l" type="button" role="radio" :aria-checked="language === l"
-              :class="['langue', { actif: language === l }]" @click="language = l">{{ l.toUpperCase() }}</button>
+      <!-- Galerie : la carte en grand, on glisse (ou on touche les flèches) pour passer à la suivante -->
+      <div class="galerie" role="region" :aria-label="t(56)">
+        <div ref="piste" class="piste" tabindex="0" @scroll.passive="surDefilement"
+          @keydown.left.prevent="aller(courant - 1)" @keydown.right.prevent="aller(courant + 1)">
+          <div v-for="(c, i) in CARTES" :key="c.id" class="slide">
+            <img :src="proche(i) ? getImageUrl(c.id) : urlMiniature(c.id)" alt="" draggable="false" />
           </div>
         </div>
-        <div class="px-4 py-3 text-center">
-          <p class="text-sm leading-relaxed text-slate-600 sm:text-base">{{ texteVoeu }}</p>
-          <p class="mt-2 text-right text-sm italic text-slate-400">
-            <template v-if="prenomNet">→ {{ prenomNet }}</template>
-            <span v-else class="opacity-60">→ {{ t(8) }}…</span>
-          </p>
-        </div>
-      </section>
 
-      <!-- Carte : un geste pour changer, le message suit -->
-      <div class="vignettes" role="radiogroup" :aria-label="t(56)">
-        <button v-for="(c, i) in CARTES" :key="c.id" type="button" role="radio"
-          :aria-checked="imageIndex === String(c.id)" :aria-label="`${t(54)} ${i + 1}`"
-          :class="['vignette', { choisie: imageIndex === String(c.id) }]" @click="imageIndex = String(c.id)">
-          <img :src="urlMiniature(c.id)" alt="" loading="lazy" draggable="false" />
-        </button>
+        <span class="theme">{{ themeCourant === "noel" ? "🎄" : "🎆" }} {{ t(themeCourant === "noel" ? 52 : 53) }}</span>
+        <div class="langues" role="radiogroup" aria-label="Language">
+          <button v-for="l in LANGUES" :key="l" type="button" role="radio" :aria-checked="language === l"
+            :class="['langue', { actif: language === l }]" @click="language = l">{{ l.toUpperCase() }}</button>
+        </div>
+        <button v-if="courant > 0" type="button" class="fleche gauche" :aria-label="t(66)" @click="aller(courant - 1)">‹</button>
+        <button v-if="courant < CARTES.length - 1" type="button" class="fleche droite" :aria-label="t(67)" @click="aller(courant + 1)">›</button>
       </div>
 
-      <button type="button" class="autre" @click="autreMessage">🔀 {{ t(65) }}</button>
+      <div class="points" aria-hidden="true">
+        <span v-for="(c, i) in CARTES" :key="c.id" :class="['point', { actif: i === courant }]"></span>
+      </div>
 
-      <!-- Prénom -->
+      <!-- Message de la carte, avec la signature -->
+      <div class="message">
+        <p>{{ texteVoeu }}</p>
+        <div class="pied">
+          <button type="button" class="autre" :title="t(65)" :aria-label="t(65)" @click="autreMessage">🔀</button>
+          <span class="signature">
+            <template v-if="prenomNet">→ {{ prenomNet }}</template>
+            <span v-else class="opacity-60">→ {{ t(8) }}…</span>
+          </span>
+        </div>
+      </div>
+
       <input id="prenom" v-model="prenom" type="text" maxlength="40" autocomplete="given-name" :placeholder="t(59)"
         :aria-label="t(8)" class="champ" />
 
-      <!-- Envoi -->
       <div class="envoi">
         <ShareNetwork v-if="peutPartager" network="whatsapp" :url="lien" title="E-Voeux" :description="descriptionPartage"
           media="https://e-voeux.web.app/evoeux.jpg" class="wa-lien">
@@ -55,7 +58,7 @@
           media="https://e-voeux.web.app/evoeux.jpg" class="block" :aria-label="t(14)">
           <span class="bouton fb"><i class="fab fa-facebook" aria-hidden="true"></i></span>
         </ShareNetwork>
-        <span v-else class="bouton off"><i class="fas fa-ban" aria-hidden="true"></i></span>
+        <span v-else class="bouton off petit"><i class="fas fa-ban" aria-hidden="true"></i></span>
       </div>
       <p class="mt-2 h-4 text-center text-xs" aria-live="polite">
         <span v-if="copie" class="text-green-600">{{ t(63) }}</span>
@@ -74,7 +77,7 @@ import { ref, computed, watch } from "vue";
 import ModalShell from "../fun/ModalShell.vue";
 import { textesDataStore } from "@/stores";
 import { getBrowserLanguage } from "@/js/functions/allFonctions";
-import { CARTES, VOEUX_PAR_THEME, urlCarte as getImageUrl, urlMiniature, themeDeCarte } from "@/config/cartes";
+import { CARTES, VOEUX_PAR_THEME, urlCarte as getImageUrl, urlMiniature } from "@/config/cartes";
 
 defineEmits(["close"]);
 
@@ -82,17 +85,27 @@ const textesData = textesDataStore();
 const t = (i) => textesData.getLocalizedText(i);
 const LANGUES = ["fr", "en"];
 
-const imageIndex = ref("1");
+const piste = ref(null);
+const courant = ref(0); // position de la carte affichée dans la galerie
+const decalage = ref(0); // « autre message » : décale le choix dans la liste du thème
 const language = ref(getBrowserLanguage()); // langue du vœu : celle du navigateur par défaut
-const voeuxIndex = ref(String(VOEUX_PAR_THEME[themeDeCarte("1")][0]));
 const prenom = ref("");
 const copie = ref(false);
 
-// Les messages proposés suivent le thème de la carte (Noël ↔ Nouvel An).
-const voeuxMenu = computed(() => VOEUX_PAR_THEME[themeDeCarte(imageIndex.value)].map(String));
+const carte = computed(() => CARTES[courant.value]);
+const themeCourant = computed(() => carte.value.theme);
+const imageIndex = computed(() => String(carte.value.id));
+
+// Chaque carte a son message, propre à son thème (Noël ↔ Nouvel An) ; « 🔀 » en propose un autre.
+const voeuxIndex = computed(() => {
+  const liste = VOEUX_PAR_THEME[themeCourant.value];
+  const rang = CARTES.filter((c) => c.theme === themeCourant.value).findIndex((c) => c.id === carte.value.id);
+  return String(liste[(rang + decalage.value) % liste.length]);
+});
+const texteVoeu = computed(() => textesData.getVoeuxText(parseInt(voeuxIndex.value, 10) - 1, language.value));
+
 const prenomNet = computed(() => prenom.value.trim());
 const peutPartager = computed(() => prenomNet.value !== "");
-const texteVoeu = computed(() => textesData.getVoeuxText(parseInt(voeuxIndex.value, 10) - 1, language.value));
 
 const lien = computed(
   () =>
@@ -104,14 +117,23 @@ const descriptionPartage = computed(() =>
     : `Un vœu vous attend de la part de ${prenomNet.value} pour célébrer Noël et le Nouvel An ! Ouvrez le lien pour le découvrir.`
 );
 
-// Changer de carte change de thème au besoin : on passe alors à un message du même thème.
-watch(voeuxMenu, (liste) => {
-  if (!liste.includes(voeuxIndex.value)) voeuxIndex.value = liste[0];
-});
+// Seules la carte affichée et ses voisines chargent l'image complète ; les autres restent en vignette (économie de données).
+const proche = (i) => Math.abs(i - courant.value) <= 1;
 
+watch(courant, () => (decalage.value = 0));
+
+function surDefilement() {
+  const p = piste.value;
+  if (p?.clientWidth) courant.value = Math.min(CARTES.length - 1, Math.max(0, Math.round(p.scrollLeft / p.clientWidth)));
+}
+function aller(i) {
+  const p = piste.value;
+  if (!p || i < 0 || i > CARTES.length - 1) return;
+  const calme = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  p.scrollTo({ left: i * p.clientWidth, behavior: calme ? "auto" : "smooth" });
+}
 function autreMessage() {
-  const liste = voeuxMenu.value;
-  voeuxIndex.value = liste[(liste.indexOf(voeuxIndex.value) + 1) % liste.length];
+  decalage.value++;
 }
 
 let minuteur;
@@ -134,20 +156,36 @@ async function copier() {
 </script>
 
 <style scoped>
-.langues { position: absolute; top: 0.5rem; right: 0.5rem; display: inline-flex; padding: 0.15rem; border-radius: 9999px; background: rgb(15 23 42 / 0.55); backdrop-filter: blur(4px); }
+.galerie { position: relative; overflow: hidden; border-radius: 1rem; background: #0f172a; box-shadow: 0 6px 20px rgb(15 23 42 / 0.25); }
+.piste { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; outline: none; }
+.piste::-webkit-scrollbar { display: none; }
+.slide { flex: none; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.slide img { display: block; width: 100%; height: 15rem; object-fit: cover; object-position: center; }
+@media (max-width: 480px) { .slide img { height: 13rem; } }
+.piste:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+
+.theme { position: absolute; left: 0.6rem; top: 0.6rem; padding: 0.15rem 0.6rem; font-size: 0.72rem; font-weight: 600; color: #fff; border-radius: 9999px; background: rgb(15 23 42 / 0.55); backdrop-filter: blur(4px); pointer-events: none; }
+.langues { position: absolute; top: 0.6rem; right: 0.6rem; display: inline-flex; padding: 0.15rem; border-radius: 9999px; background: rgb(15 23 42 / 0.55); backdrop-filter: blur(4px); }
 .langue { padding: 0.15rem 0.6rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; color: #e2e8f0; }
 .langue.actif { color: #0f172a; background: #fff; }
 
-.vignettes { display: flex; gap: 0.5rem; margin-top: 0.9rem; padding: 0.3rem; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
-.vignette { flex: none; width: 5rem; height: 3.3rem; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 0.7rem; background: #e2e8f0; scroll-snap-align: start; transition: 0.15s; opacity: 0.75; }
-.vignette img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.vignette:hover { opacity: 1; }
-.vignette.choisie { opacity: 1; border-color: #2563eb; box-shadow: 0 0 0 3px rgb(37 99 235 / 0.25); }
+.fleche { position: absolute; top: 50%; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-top: -1.2rem; padding-bottom: 0.2rem; font-size: 2.1rem; font-weight: 300; line-height: 1; color: #fff; border-radius: 9999px; background: rgb(15 23 42 / 0.5); backdrop-filter: blur(4px); transition: 0.15s; }
+.fleche:hover { background: rgb(15 23 42 / 0.75); }
+.fleche.gauche { left: 0.5rem; }
+.fleche.droite { right: 0.5rem; }
 
-.autre { display: block; margin: 0.4rem auto 0; padding: 0.35rem 0.9rem; font-size: 0.8rem; color: #475569; border-radius: 9999px; background: #f1f5f9; transition: 0.15s; }
-.autre:hover { background: #e2e8f0; }
+.points { display: flex; justify-content: center; gap: 0.3rem; margin: 0.6rem 0 0.2rem; }
+.point { width: 0.4rem; height: 0.4rem; border-radius: 9999px; background: #cbd5e1; transition: 0.2s; }
+.point.actif { width: 1.1rem; background: #2563eb; }
 
-.champ { width: 100%; margin-top: 0.9rem; padding: 0.75rem 0.95rem; font-size: 1rem; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 0.8rem; background: #f8fafc; }
+.message { margin-top: 0.5rem; padding: 0.7rem 0.9rem 0.5rem; text-align: center; border-radius: 0.9rem; background: #f8fafc; }
+.message p { min-height: 4.2rem; font-size: 0.92rem; line-height: 1.5; color: #475569; }
+.pied { display: flex; align-items: center; justify-content: space-between; margin-top: 0.2rem; }
+.signature { font-size: 0.85rem; font-style: italic; color: #64748b; }
+.autre { padding: 0.15rem 0.5rem; font-size: 0.9rem; border-radius: 9999px; background: #e2e8f0; transition: 0.15s; }
+.autre:hover { background: #cbd5e1; }
+
+.champ { width: 100%; margin-top: 0.8rem; padding: 0.75rem 0.95rem; font-size: 1rem; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 0.8rem; background: #f8fafc; }
 .champ:focus { outline: none; border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgb(37 99 235 / 0.15); }
 
 .envoi { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
@@ -161,10 +199,10 @@ async function copier() {
 .bouton.second:hover:not(:disabled) { background: #0f172a; }
 .bouton.second:disabled { opacity: 0.35; cursor: not-allowed; }
 .bouton.off { color: #94a3b8; border: 1.5px dashed #cbd5e1; cursor: not-allowed; }
-span.bouton.off:not(.wa-lien) { width: 3rem; padding: 0; }
+.bouton.off.petit { width: 3rem; padding: 0; }
 
 .fermer { width: 100%; padding: 0.7rem; font-weight: 600; color: #475569; border-radius: 0.75rem; background: #f1f5f9; transition: 0.15s; }
 .fermer:hover { background: #e2e8f0; }
 
-.vignette:focus-visible, .langue:focus-visible, .autre:focus-visible, .bouton:focus-visible, .fermer:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.langue:focus-visible, .fleche:focus-visible, .autre:focus-visible, .bouton:focus-visible, .fermer:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 </style>
