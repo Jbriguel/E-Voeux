@@ -1,3 +1,4 @@
+import { modeEco } from "@/config/economie";
 // Feu d'artifice réaliste en canvas, sans dépendance :
 // - fusées qui montent en ralentissant, avec une traînée d'étincelles, et éclatent près du sommet ;
 // - éclatements en sphère (pivoine), saule doré qui retombe, anneau, avec un cœur d'une autre couleur ;
@@ -7,7 +8,7 @@
 import { bang } from "./sonsFete";
 
 const TEINTES = [0, 18, 45, 120, 165, 200, 280, 320]; // rouge, orange, or, vert, turquoise, bleu, violet, rose
-const MAX_ETINCELLES = 2200;
+const MAX_ETINCELLES = modeEco ? 900 : 2200;
 
 export function lancerFeuArtifice({ duree = 11000, z = 40, forcer = false } = {}) {
   if (typeof window === "undefined") return;
@@ -16,7 +17,7 @@ export function lancerFeuArtifice({ duree = 11000, z = 40, forcer = false } = {}
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = `position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:${z}`;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = modeEco ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   const L = window.innerWidth, H = window.innerHeight;
   canvas.width = L * dpr;
   canvas.height = H * dpr;

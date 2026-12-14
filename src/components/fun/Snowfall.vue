@@ -9,6 +9,7 @@
 </template>
 
 <script setup>
+import { modeEco } from "@/config/economie";
 // Neige en canvas : flocons de tailles différentes (profondeur), dérive sinusoïdale,
 // vent qui varie doucement et réagit au mouvement du pointeur ou du doigt.
 // Désactivée si l'utilisateur a demandé de réduire les animations. En pause si l'onglet est masqué.
@@ -49,13 +50,13 @@ function nouveauFlocon(y) {
 }
 
 function ajuster() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = modeEco ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   largeur = window.innerWidth;
   hauteur = window.innerHeight;
   canvas.value.width = largeur * dpr;
   canvas.value.height = hauteur * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const nombre = Math.round(Math.min(220, Math.max(70, (largeur * hauteur) / 8000)));
+  const nombre = Math.round(Math.min(220, Math.max(70, (largeur * hauteur) / 8000)) * (modeEco ? 0.45 : 1));
   flocons = Array.from({ length: nombre }, () => nouveauFlocon());
 }
 

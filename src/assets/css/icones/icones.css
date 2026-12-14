@@ -1,0 +1,35 @@
+/* Sous-ensemble de Font Awesome Free 6.5.1 (icônes seulement utilisées par le site, ~5 Ko au lieu de ~300 Ko).
+   Licence : icônes CC BY 4.0, polices SIL OFL 1.1 (https://fontawesome.com/license/free).
+   Pour ajouter une icône : ajouter son code ici ET l'ajouter aux polices (pyftsubset, voir docs/plan-maj-noel-2026.md). */
+@font-face { font-family: "FA Brands"; font-weight: 400; font-display: swap; src: url("./fa-brands-400.woff2") format("woff2"); }
+@font-face { font-family: "FA Free"; font-weight: 900; font-display: swap; src: url("./fa-solid-900.woff2") format("woff2"); }
+@font-face { font-family: "FA Free"; font-weight: 400; font-display: swap; src: url("./fa-regular-400.woff2") format("woff2"); }
+
+.fa, .fas, .far, .fab { display: inline-block; font-style: normal; font-variant: normal; line-height: 1; text-rendering: auto; -webkit-font-smoothing: antialiased; }
+.fa, .fas { font-family: "FA Free"; font-weight: 900; }
+.far { font-family: "FA Free"; font-weight: 400; }
+.fab { font-family: "FA Brands"; font-weight: 400; }
+/* base.css remet font-weight:400 sur tous les ::before : on le rend à l'icône (sinon les icônes « solid » disparaissent). */
+.fa::before, .fas::before, .far::before, .fab::before { font-weight: inherit; }
+.fa-2x { font-size: 2em; }
+.fa-3x { font-size: 3em; }
+.fa-spin { animation: fa-spin 2s infinite linear; }
+@media (prefers-reduced-motion: reduce) { .fa-spin { animation: none; } }
+@keyframes fa-spin { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+
+.fa-edge::before { content: "\f282"; }
+.fa-vimeo-v::before { content: "\f27d"; }
+.fa-whatsapp::before { content: "\f232"; }
+.fa-facebook::before { content: "\f09a"; }
+.fa-empire::before { content: "\f1d1"; }
+.fa-battle-net::before { content: "\f835"; }
+.fa-copy::before { content: "\f0c5"; }
+.fa-hand-point-down::before { content: "\f0a7"; }
+.fa-ban::before { content: "\f05e"; }
+.fa-arrow-down::before { content: "\f063"; }
+.fa-download::before { content: "\f019"; }
+.fa-envelope::before { content: "\f0e0"; }
+.fa-eye::before { content: "\f06e"; }
+.fa-share-alt::before { content: "\f1e0"; }
+.fa-copyright::before { content: "\f1f9"; }
+.fa-registered::before { content: "\f25d"; }

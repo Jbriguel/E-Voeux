@@ -1,22 +1,17 @@
 //import './assets/main.css'
 import './index.css'
+import '@/assets/css/icones/icones.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 // Import the functions you need from the SDKs you need
-import { VueFire, VueFireFirestoreOptionsAPI } from "vuefire";
-import { firebaseApp } from './js/firebase/firebase';
 // ... other firebase imports 
-import VueCookies from 'vue3-cookies'
 
 // import VueSocialSharing from '@/vue-social-sharing'
 import VueSocialSharing from 'vue-social-sharing'
 
-import {LoadingPlugin} from 'vue-loading-overlay';
-import 'vue-loading-overlay/dist/css/index.css';
 
 
-import { Html2CanvasPlugin } from 'vue3-html2canvas';
 
 import App from './App.vue'
 import router from './router'
@@ -37,20 +32,7 @@ app.use(createPinia())
 app.use(router)
 // app.use(analytics)
 // default options config: { expires: '1d', path: '/', domain: '', secure: '', sameSite: 'Lax' }
-app.use(VueCookies, {
-    expireTimes: "30d",
-    path: "/",
-    domain: "",
-    secure: true,
-    sameSite: "None"
-})
-app.use(VueFire, {
-    firebaseApp,
-    modules: [VueFireFirestoreOptionsAPI()],
-});
-app.use(Html2CanvasPlugin);
 
-app.use(LoadingPlugin);
 app.use(VueSocialSharing);
 
 app.mount('#app')

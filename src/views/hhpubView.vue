@@ -483,7 +483,15 @@ export default {
       },
     };
   },
-  mounted() {},
+  mounted() {
+    // Icônes de cette page uniquement : chargées ici et pas sur tout le site.
+    if (!document.getElementById("ionicons-js")) {
+      const sc = document.createElement("script");
+      sc.id = "ionicons-js"; sc.type = "module";
+      sc.src = "https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js";
+      document.head.appendChild(sc);
+    }
+  },
 };
 </script>
 

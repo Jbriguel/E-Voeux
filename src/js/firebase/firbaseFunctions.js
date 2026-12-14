@@ -1,5 +1,4 @@
-import { db, personnalVoeuxCollection } from "./firebase";
-import { setDoc, doc, getDocs, collection, query, where, getDoc } from "firebase/firestore";
+import { chargerFirestore, personnalVoeuxCollection } from "./firebase";
 import { voeuxData, voeuxDataConverter } from "./voeuxConverter";
 
 //Ajouter un document
@@ -7,6 +6,7 @@ import { voeuxData, voeuxDataConverter } from "./voeuxConverter";
 //avec comme docRef l'@ip
 async function saveData_ToCollection(collectionName, value, idDoc, convertor) {
     // Set with userInfosConverter
+    const { db, doc, setDoc } = await chargerFirestore();
     const ref = doc(db, collectionName, idDoc).withConverter(convertor);
     // await setDoc(doc(db, collectionName, idDoc), value, { merge: true });
     await setDoc(ref, value)
@@ -18,6 +18,7 @@ async function saveData_ToCollection(collectionName, value, idDoc, convertor) {
 async function getvoeux_existe(collectionRef, idvoeuxDoc) {
     var dataList = [];
     // filtrer where id correspond
+    const { db, query, collection, where, getDocs } = await chargerFirestore();
     const q = query(collection(db, collectionRef), where('id', '==', idvoeuxDoc))
     const querySnap = await getDocs(q);
 
@@ -84,6 +85,7 @@ export async function saveVoeux(idVoeux, msgVoeux, prenom, imageIndex) {
 
 export async function getVoeuxData(idVoeux) {
     console.log("id for doc : ",idVoeux)
+    const { db, doc, getDoc } = await chargerFirestore();
     const docSnap = await getDoc(doc(db, personnalVoeuxCollection,idVoeux))
 
     if (docSnap.exists()) {

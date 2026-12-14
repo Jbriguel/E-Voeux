@@ -136,3 +136,13 @@ Bugs identifiés lors de l'audit, à corriger en premier :
 - Règles Firestore proposées : `docs/firestore.rules.proposition` (non déployées).
 - Le workflow GitHub déploie vers `evoeux-a188d`, alors que le site en ligne et l'app utilisent le projet `e-voeux` : un push sur `main` ne met donc pas e-voeux.web.app à jour. Déploiement à faire avec `firebase deploy --only hosting` (projet `e-voeux`) après `firebase login`.
 - Visites de test (≈4 documents du 12/12/2026 dans `visiteurs_dec2024`) : à supprimer dans la console Firebase.
+
+## 14. Allègement (accessibilité et consommation de données)
+Page d'accueil, mesurée sans compression (Firebase Hosting compresse ensuite en gzip/brotli) : **≈ 2,5 Mo → ≈ 0,8 Mo**.
+- Firebase n'est plus chargé qu'à la création ou à la lecture d'un vœu enregistré (`chargerFirestore()` dans `src/js/firebase/firebase.js`) : JS principal 1 097 Ko → 331 Ko. Bug corrigé au passage : l'accueil appelait Firestore même sans paramètre `s`.
+- Font Awesome (≈ 300 Ko de polices + CSS) remplacé par un sous-ensemble de 16 icônes (≈ 5 Ko) : `src/assets/css/icones/`. Pour ajouter une icône : ajouter sa classe dans `icones.css` et régénérer les polices avec `pyftsubset` (fonttools) à partir de `src/assets/css/fontawesome/webfonts/`. Note : `base.css` impose `font-weight:400` sur tous les `::before`, d'où la règle `font-weight: inherit` dans `icones.css`.
+- Images de fond et cartes en WebP (`bg_1` 603 → 128 Ko, `bg_6` 832 → 109 Ko, cartes ≈ −44 %). Les images du Père Noël redimensionnée (99 → 40 Ko) et chargée seulement quand le navigateur est au repos.
+- Mode économe (`src/config/economie.js`) : connexion 2G, « économiseur de données », ≤ 2 Go de mémoire ou ≤ 2 cœurs → pas de traîneau, moins de flocons et d'étincelles, rendu en densité 1.
+- Retirés : Google Analytics, plugins inutilisés (VueFire, cookies, html2canvas, loading), script ionicons (chargé seulement sur la page `/horacleHouse`).
+- `firebase.json` : cache d'un an pour `/assets/**` (fichiers à nom unique), 7 jours pour les images, `index.html` toujours revalidé.
+- Restent : la police « Mountains of Christmas » (56 Ko, Google Fonts) et le CSS Tailwind (150 Ko, ≈ 40 Ko compressé). Les gros fichiers de la page `/horacleHouse` (`design.png` 5 Mo, etc.) ne se téléchargent que sur cette page.

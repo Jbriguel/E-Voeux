@@ -30,6 +30,7 @@
 import { ref, computed, watch, nextTick, onBeforeUnmount } from "vue";
 import { textesDataStore } from "@/stores";
 import { ANNEE } from "@/config/saison";
+import { modeEco } from "@/config/economie";
 import { reste, enSimulation, maintenant, FIN } from "@/config/horloge";
 import { lancerFeuArtifice } from "@/js/functions/feuArtifice";
 import { lancerConfettis } from "@/js/functions/confetti";
@@ -93,7 +94,7 @@ async function explosion() {
 
 async function preparer() {
   try { await document.fonts.load('700 100px "Mountains of Christmas"'); } catch (_) { /* police de secours */ }
-  const L = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const L = window.innerWidth, H = window.innerHeight, dpr = modeEco ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   const c = cv.value;
   c.width = L * dpr; c.height = H * dpr;
   c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -104,7 +105,7 @@ async function preparer() {
   o.font = `700 ${taille}px "Mountains of Christmas", Poppins, sans-serif`;
   o.textAlign = "center"; o.textBaseline = "middle";
   o.fillText(String(ANNEE), L / 2, H * 0.46);
-  const pas = Math.max(3, Math.round(taille / 42));
+  const pas = Math.max(modeEco ? 5 : 3, Math.round(taille / (modeEco ? 28 : 42)));
   const data = o.getImageData(0, 0, L, H).data;
   particules = [];
   for (let y = 0; y < H; y += pas)

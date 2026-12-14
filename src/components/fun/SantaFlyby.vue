@@ -16,6 +16,7 @@
 // orientés vers la droite. Sans fichier valide, rien ne s'affiche.
 // Désactivé si l'utilisateur a demandé de réduire les animations.
 import { ref, onMounted, onBeforeUnmount } from "vue";
+import { modeEco } from "@/config/economie";
 
 const CANDIDATS = ["santa.webp", "santa.png"].map((n) => import.meta.env.BASE_URL + n);
 const DUREE_VOL_MS = 18000;
@@ -55,7 +56,9 @@ function programmer(delai) {
 }
 
 onMounted(async () => {
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (modeEco || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  // L'image n'est demandée qu'une fois la page installée, pour ne pas concurrencer le contenu.
+  await new Promise((ok) => (window.requestIdleCallback ? window.requestIdleCallback(ok, { timeout: 4000 }) : setTimeout(ok, 2500)));
   source.value = (await essayer()) ?? "";
   if (source.value && !arrete) programmer(3500);
 });
