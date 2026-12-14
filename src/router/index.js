@@ -19,6 +19,11 @@ const router = createRouter({
       component: personnalVoeuxVue
     },
     {
+      path: '/confidentialite',
+      name: 'confidentialite',
+      component: () => import('../views/confidentialite.vue')
+    },
+    {
       path: '/horacleHouse',
       name: 'presentation',
       component: () => import('../views/hhpubView.vue')

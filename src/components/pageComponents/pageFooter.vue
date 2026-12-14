@@ -6,6 +6,7 @@
       <i class="far fa-copyright text-secondary"></i>&nbsp;{{ textesData.getLocalizedText(3) }}
       <i class="fab fa-empire fa-spin hidden sm:inline"></i> &amp; Joseph Briguel
       <i class="fab fa-battle-net fa-spin hidden sm:inline"></i>. {{ textesData.getLocalizedText(4) }}
+      <RouterLink to="/confidentialite" class="ml-2 underline underline-offset-2 opacity-80 hover:opacity-100">{{ textesData.getLocalizedText(55) }}</RouterLink>
     </p>
   </footer>
 </template>

@@ -59,7 +59,8 @@ export const textesDataStore = defineStore('textesData', {
         "Écrire sur WhatsApp",
         "Noël",
         "Nouvel An",
-        "Carte"
+        "Carte",
+        "Confidentialité"
       ],
       "en": [
         "Your wishes with you.",
@@ -116,7 +117,8 @@ export const textesDataStore = defineStore('textesData', {
         "Chat on WhatsApp",
         "Christmas",
         "New Year",
-        "Card"
+        "Card",
+        "Privacy"
       ],
     },
     images: [
