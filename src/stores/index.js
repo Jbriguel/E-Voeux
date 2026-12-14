@@ -69,7 +69,8 @@ export const textesDataStore = defineStore('textesData', {
         "Copier le lien",
         "Partager…",
         "Lien copié !",
-        "Aperçu de votre carte"
+        "Aperçu de votre carte",
+        "Autre message"
       ],
       "en": [
         "Your wishes with you.",
@@ -136,7 +137,8 @@ export const textesDataStore = defineStore('textesData', {
         "Copy link",
         "Share…",
         "Link copied!",
-        "Your card preview"
+        "Your card preview",
+        "Another message"
       ],
     },
     images: [
