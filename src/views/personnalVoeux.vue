@@ -257,7 +257,7 @@ checkForm: async function (e) {
         </div>
       </main>
       <!-- <createvoeuxbtn /> -->
-      <hr class="my-10" />
+      <div class="h-14" aria-hidden="true"></div>
       <pageFooter class="fixed bottom-0"/>
     </div>
   </section>

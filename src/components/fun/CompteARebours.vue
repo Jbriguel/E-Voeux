@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto mt-6 w-fit" role="timer" :aria-label="`${textesData.getLocalizedText(35)}`">
+  <div class="mx-auto mt-6 w-full max-w-sm sm:w-fit sm:max-w-none" role="timer" :aria-label="`${textesData.getLocalizedText(35)}`">
     <p v-if="termine" class="fete topText text-2xl sm:text-3xl">
       ✨ {{ textesData.getLocalizedText(36) }} ✨
     </p>
@@ -46,7 +46,8 @@ const unites = computed(() => {
 @keyframes fete-pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
 .bloc {
   display: flex;
-  min-width: 4.2rem;
+  min-width: 0;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   padding: 0.5rem 0.6rem;
@@ -61,6 +62,8 @@ const unites = computed(() => {
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
+@media (min-width: 400px) { .bloc { min-width: 4.2rem; flex: none; } }
+@media (max-width: 359px) { .chiffre { font-size: 1.4rem; } .libelle { font-size: 0.55rem; letter-spacing: 0; } .bloc { padding: 0.4rem 0.3rem; } }
 .libelle {
   font-size: 0.65rem;
   letter-spacing: 0.06em;

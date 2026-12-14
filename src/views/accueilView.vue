@@ -151,7 +151,7 @@ export default {
 </script>
 
 <template>
-  <section class="py-5 m-0">
+  <section class="m-0">
     <img
       src="@/assets/images/bg/bg_1.webp"
       loading="lazy"
@@ -161,12 +161,12 @@ export default {
 
     <div class="mix-blend-multiply fixed inset-0 bg-slate-900 bg-opacity-30"></div>
    <div
-      class="h-full md:flex items-center justify-center content-center text-white absolute inset-0"
+      class="relative min-h-screen md:flex items-center justify-center content-center text-white"
     >
       <pageHeader class="fixed w-full top-0" />
       <main class="md:my-12 my-10 bg-transparent">
         <div
-          class="mx-2 max-w-screen-xl px-4 py-10 flex lg:h-screen items-center"
+          class="mx-2 max-w-screen-xl px-4 py-10 flex items-center"
         >
           <div class="mx-2 w-full md:max-w-3xl text-center">
             <h1
@@ -212,7 +212,7 @@ export default {
         </div>
       </main>
 
-      <hr class="my-10" />
+      <div class="h-14 md:hidden" aria-hidden="true"></div>
       <pageFooter class="fixed bottom-0" />
     </div>  
   </section>

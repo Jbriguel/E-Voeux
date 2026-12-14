@@ -59,11 +59,8 @@
 }
 
 body {
-  height: 100%;
-  overflow: hidden; /* Désactive le scroll */
-
-
-  /* min-height: 100vh; */
+  min-height: 100vh;
+  overflow-x: hidden; /* pas de défilement horizontal, mais le vertical reste actif */
   color: var(--color-text);
   background: var(--color-background);
   transition:
