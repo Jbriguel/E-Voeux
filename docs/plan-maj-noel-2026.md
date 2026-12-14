@@ -86,7 +86,7 @@ Bugs identifiés lors de l'audit, à corriger en premier :
 ## 7. Confidentialité
 
 - [x] Arrêter l'enregistrement de l'IP et de la localisation des visiteurs. Fonction et appel supprimés. Vérifié : aucun appel ipinfo ni Firestore à l'ouverture de l'accueil. `getVisIpAddr` est conservée volontairement (décision du propriétaire) : elle n'est appelée nulle part, donc aucune IP n'est collectée.
-- [ ] Ajouter une page « Confidentialité » : données collectées (prénom et message dans les voeux), durée de conservation, contact. À fournir : durée de conservation et contact.
+- [x] (page `/confidentialite` ajoutée ; adresse de contact à renseigner dans `src/config/site.js`) Ajouter une page « Confidentialité » : données collectées (prénom et message dans les voeux), durée de conservation, contact. À fournir : durée de conservation et contact.
 - [ ] Google Analytics : bandeau de consentement ou suppression.
 
 ## 8. Déploiement et retour arrière
@@ -129,3 +129,10 @@ Bugs identifiés lors de l'audit, à corriger en premier :
 - [x] Aucun chiffre commercial repris du site de KODA (5 000 commandes, 98 %, livraison 24 h : annoncés mais non vérifiés, et la FAQ dit 24 à 48 h).
 - [ ] À confirmer par le propriétaire : accord pour utiliser le logo et le numéro WhatsApp sur E-Voeux, accroche définitive, éventuelle offre de Noël à mettre en avant.
 - [ ] Confidentialité : la page « Confidentialité » doit mentionner le lien vers un site partenaire (aucune donnée n'est envoyée par E-Voeux, seule l'origine du clic est visible côté KODA grâce aux UTM).
+
+
+## 13. Notes de mise en ligne
+- Google Analytics retiré (pas de bandeau de consentement) : pour le remettre, réintroduire `getAnalytics` dans `src/js/firebase/firebase.js` avec un bandeau.
+- Règles Firestore proposées : `docs/firestore.rules.proposition` (non déployées).
+- Le workflow GitHub déploie vers `evoeux-a188d`, alors que le site en ligne et l'app utilisent le projet `e-voeux` : un push sur `main` ne met donc pas e-voeux.web.app à jour. Déploiement à faire avec `firebase deploy --only hosting` (projet `e-voeux`) après `firebase login`.
+- Visites de test (≈4 documents du 12/12/2026 dans `visiteurs_dec2024`) : à supprimer dans la console Firebase.

@@ -1,0 +1,33 @@
+// Règles Firestore PROPOSÉES (non déployées : à coller dans la console Firebase > Firestore > Règles,
+// projet "e-voeux", après avoir comparé avec les règles actuellement en place).
+//
+// Ce que fait le site : écrire un vœu (création) et le relire par son identifiant. Rien d'autre.
+// Les collections de visiteurs (visiteurs_dec2024, paysDesVisiteurs_dec2024) ne sont plus utilisées : accès fermé.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /personnalsVoeuxCollection_dec2024/{voeuId} {
+      // Lecture d'un vœu connu par son identifiant, mais pas de liste de tous les vœux.
+      allow get: if true;
+      allow list: if false;
+
+      // Création uniquement, avec les 4 champs attendus et des tailles raisonnables.
+      allow create: if request.resource.data.keys().hasOnly(['id', 'prenom', 'contenu', 'imageIndex'])
+        && request.resource.data.id == voeuId
+        && request.resource.data.prenom is string
+        && request.resource.data.prenom.size() > 0 && request.resource.data.prenom.size() <= 40
+        && request.resource.data.contenu is string
+        && request.resource.data.contenu.size() > 0 && request.resource.data.contenu.size() <= 500
+        && request.resource.data.imageIndex is string
+        && request.resource.data.imageIndex.size() <= 3;
+
+      allow update, delete: if false;
+    }
+
+    // Tout le reste est fermé.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
