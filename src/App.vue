@@ -6,6 +6,7 @@ import SantaFlyby from "@/components/fun/SantaFlyby.vue";
 import MusicToggle from "@/components/fun/MusicToggle.vue";
 import NouvelAnShow from "@/components/fun/NouvelAnShow.vue";
 import { demarrerHorloge } from "@/config/horloge";
+import { getBrowserLanguage } from "@/js/functions/allFonctions";
 export default {
   components: { Snowfall, SantaFlyby, MusicToggle, NouvelAnShow },
   setup() {
@@ -17,6 +18,7 @@ export default {
     return { getUrlData };
   },
   mounted() {
+    document.documentElement.lang = getBrowserLanguage(); // lecteurs d'écran et traduction automatique
     demarrerHorloge();
     this.getUrlData();
   },

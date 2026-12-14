@@ -140,6 +140,7 @@ import { FwbButton, FwbSelect } from "flowbite-vue";
 import ModalShell from "../fun/ModalShell.vue";
 import { textesDataStore } from "@/stores";
 import { ANNEE } from "@/config/saison";
+import { getBrowserLanguage } from "@/js/functions/allFonctions";
 import { CARTES, VOEUX_PAR_THEME, urlCarte as getImageUrl, themeDeCarte } from "@/config/cartes";
 export default {
   name: "CreateVoeuxModal",
@@ -162,7 +163,7 @@ export default {
   mounted() { },
   data() {
     return {
-      language: "fr",
+      language: getBrowserLanguage(), // langue du vœu proposée par défaut : celle du navigateur
       voeuxIndex: "11",
       prenom: "",
       showCopiedMessage: false,

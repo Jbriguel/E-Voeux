@@ -2,9 +2,10 @@
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { CONTACT_EMAIL } from "@/config/site";
+import { getBrowserLanguage } from "@/js/functions/allFonctions";
 import pageFooter from "@/components/pageComponents/pageFooter.vue";
 
-const fr = (navigator.language || "fr").toLowerCase().startsWith("fr");
+const fr = getBrowserLanguage() === "fr";
 const T = computed(() =>
   fr
     ? {

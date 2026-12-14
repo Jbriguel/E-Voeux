@@ -30,9 +30,15 @@ async function getVisIpAddr() {
 }
 
 //Récuperation de la langue 
+// On suit l'ordre de préférence du navigateur (ex. ["es", "en"] donne "en") ; français si aucune langue connue.
 function getBrowserLanguage() {
-    const userLanguage = navigator.language || navigator.userLanguage || 'en'; // Langue par défaut en cas d'absence
-    return userLanguage.startsWith('en') ? 'en' : 'fr'; // Si anglais détecté, retourne 'en', sinon 'fr'
+    const preferees = navigator.languages?.length ? navigator.languages : [navigator.language || navigator.userLanguage || 'fr'];
+    for (const l of preferees) {
+        const code = String(l).toLowerCase();
+        if (code.startsWith('fr')) return 'fr';
+        if (code.startsWith('en')) return 'en';
+    }
+    return 'fr';
   }
 
 // Export des fonctions pour les rendre disponibles dans d'autres fichiers
