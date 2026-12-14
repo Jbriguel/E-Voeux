@@ -10,6 +10,18 @@ for (const [chemin, url] of Object.entries(fichiers)) {
   if (m) urls[Number(m[1])] = url;
 }
 
+const mini = import.meta.glob("@/assets/images/imgs/mini/img_*.webp", { eager: true, import: "default" });
+const urlsMini = {};
+for (const [chemin, url] of Object.entries(mini)) {
+  const m = chemin.match(/img_(\d+)\.webp$/);
+  if (m) urlsMini[Number(m[1])] = url;
+}
+
+// Petite vignette (≈ 5 Ko) pour les sélecteurs ; retombe sur l'image complète si absente.
+export function urlMiniature(id) {
+  return urlsMini[parseInt(id, 10)] ?? urlCarte(id);
+}
+
 export function urlCarte(id) {
   return urls[parseInt(id, 10)] ?? urls[1];
 }

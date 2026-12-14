@@ -10,7 +10,7 @@ export const textesDataStore = defineStore('textesData', {
         "Appuie ici pour créer ton vœu",
         "Création de Joys Floresco",
         "Tous droits reservés",
-        "Partager via whatsapp",
+        "Partager via WhatsApp",
         "Choisir l'image",
         "Choisir le vœu",
         "Votre prenom",
@@ -60,7 +60,16 @@ export const textesDataStore = defineStore('textesData', {
         "Noël",
         "Nouvel An",
         "Carte",
-        "Confidentialité"
+        "Confidentialité",
+        "Choisissez une carte",
+        "Choisissez un message",
+        "Langue du message",
+        "Votre prénom (il signera la carte)",
+        "Entrez votre prénom pour obtenir le lien à partager.",
+        "Copier le lien",
+        "Partager…",
+        "Lien copié !",
+        "Aperçu de votre carte"
       ],
       "en": [
         "Your wishes with you.",
@@ -68,7 +77,7 @@ export const textesDataStore = defineStore('textesData', {
         "Press here to create your wish.",
         "Created by Joys Floresco",
         "All rights reserved.",
-        "Share with whatsapp.",
+        "Share via WhatsApp",
         "Choose image",
         "Choose your wish",
         "Your name",
@@ -118,7 +127,16 @@ export const textesDataStore = defineStore('textesData', {
         "Christmas",
         "New Year",
         "Card",
-        "Privacy"
+        "Privacy",
+        "Pick a card",
+        "Pick a message",
+        "Message language",
+        "Your name (it signs the card)",
+        "Enter your name to get the link to share.",
+        "Copy link",
+        "Share…",
+        "Link copied!",
+        "Your card preview"
       ],
     },
     images: [
