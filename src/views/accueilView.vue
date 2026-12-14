@@ -11,7 +11,6 @@ import {
   getVoeuxFormOnline,
   getVoeuxData,
 } from "../js/firebase/firbaseFunctions";
-import { useCookies } from "vue3-cookies";
 import adsCard from "../components/cards/adsCard.vue";
 import pubCardVue from "../components/pubCard.vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
@@ -85,7 +84,7 @@ export default {
         ) {
           showVoeux.value = true;
         }
-      } else {
+      } else if (route.query.s) {
         getVoeuxData(route.query.s).then(
           /**
            *  @param {voeuxData} value
@@ -154,7 +153,7 @@ export default {
 <template>
   <section class="py-5 m-0">
     <img
-      src="@/assets/images/bg/bg_1.jpg"
+      src="@/assets/images/bg/bg_1.webp"
       loading="lazy"
       alt="Photo"
       class="w-full h-full object-cover object-center inset-0 fixed"

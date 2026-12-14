@@ -3,10 +3,10 @@
 // Les anciennes images (2, 8 à 14, avec une année écrite dedans) restent chargeables
 // pour les liens déjà partagés, mais ne sont plus proposées.
 
-const fichiers = import.meta.glob("@/assets/images/imgs/img_*.jpeg", { eager: true, import: "default" });
+const fichiers = import.meta.glob("@/assets/images/imgs/img_*.webp", { eager: true, import: "default" });
 const urls = {};
 for (const [chemin, url] of Object.entries(fichiers)) {
-  const m = chemin.match(/img_(\d+)\.jpeg$/);
+  const m = chemin.match(/img_(\d+)\.webp$/);
   if (m) urls[Number(m[1])] = url;
 }
 

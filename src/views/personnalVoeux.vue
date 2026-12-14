@@ -111,7 +111,7 @@ checkForm: async function (e) {
   <linkCopyModal  :link="genereLien()" v-if="showLink==true" @close="showLink=false" :prenom="prenom" />
   <section class="w-full h-full py-5 m-0 bg-transparent relative">
     <img
-      src="@/assets/images/bg/bg_6.jpg"
+      src="@/assets/images/bg/bg_6.webp"
       loading="lazy"
       alt="Photo"
       class="fixed inset-0 h-full w-full object-cover object-center"
