@@ -30,8 +30,14 @@ async function getVisIpAddr() {
 }
 
 //Récuperation de la langue 
-// On suit l'ordre de préférence du navigateur (ex. ["es", "en"] donne "en") ; français si aucune langue connue.
+// 1. Interface du navigateur en français : français, même si l'anglais est en tête des « langues préférées »
+//    (cas courant dans Chrome, dont navigator.language renvoie cette liste et non la langue de l'interface).
+// 2. Sinon, ordre de préférence du navigateur (ex. ["es", "en"] donne "en") ; français si aucune langue connue.
+function langueInterface() {
+    try { return Intl.DateTimeFormat().resolvedOptions().locale || ''; } catch { return ''; }
+}
 function getBrowserLanguage() {
+    if (/^fr\b/i.test(langueInterface())) return 'fr';
     const preferees = navigator.languages?.length ? navigator.languages : [navigator.language || navigator.userLanguage || 'fr'];
     for (const l of preferees) {
         const code = String(l).toLowerCase();
@@ -39,7 +45,7 @@ function getBrowserLanguage() {
         if (code.startsWith('en')) return 'en';
     }
     return 'fr';
-  }
+}
 
 // Export des fonctions pour les rendre disponibles dans d'autres fichiers
 export { sainText, generateUniqueName, getVisIpAddr, getBrowserLanguage };
