@@ -46,7 +46,7 @@
 
       <div class="envoi">
         <ShareNetwork v-if="peutPartager" network="whatsapp" :url="lien" title="E-Voeux" :description="descriptionPartage"
-          media="https://e-voeux.web.app/evoeux.jpg" class="wa-lien">
+          media="https://e-voeux.web.app/partage-evoeux.jpg" class="wa-lien">
           <span class="bouton wa">{{ t(5) }} <i class="fab fa-whatsapp" aria-hidden="true"></i></span>
         </ShareNetwork>
         <span v-else class="bouton off wa-lien">{{ t(5) }} <i class="fas fa-ban" aria-hidden="true"></i></span>
@@ -55,7 +55,7 @@
           <i class="fas fa-copy" aria-hidden="true"></i>
         </button>
         <ShareNetwork v-if="peutPartager" network="facebook" :url="lien" title="E-Voeux" :description="descriptionPartage"
-          media="https://e-voeux.web.app/evoeux.jpg" class="block" :aria-label="t(14)">
+          media="https://e-voeux.web.app/partage-evoeux.jpg" class="block" :aria-label="t(14)">
           <span class="bouton fb"><i class="fab fa-facebook" aria-hidden="true"></i></span>
         </ShareNetwork>
         <span v-else class="bouton off petit"><i class="fas fa-ban" aria-hidden="true"></i></span>

@@ -20,7 +20,7 @@
         :url="link"
         title="E-Voeux"
         :description="`Un vœu vous attend de la part de ${prenom} pour célébrer Noël et la nouvelle année ! Cliquez sur le lien ci-dessous pour découvrir ce message spécial de Nouvel An et débuter ${annee} avec des émotions chaleureuses et positives.`"
-        media="https://e-voeux.web.app/evoeux.jpg"
+        media="https://e-voeux.web.app/partage-evoeux.jpg"
       >
         <button
           data-action="share/whatsapp/share"
