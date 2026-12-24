@@ -12,7 +12,7 @@
         <div ref="piste" class="piste" tabindex="0" @scroll.passive="surDefilement"
           @keydown.left.prevent="aller(courant - 1)" @keydown.right.prevent="aller(courant + 1)">
           <div v-for="(c, i) in CARTES" :key="c.id" class="slide">
-            <img :src="proche(i) ? getImageUrl(c.id) : urlMiniature(c.id)" alt="" draggable="false" />
+            <CarteImage :src="proche(i) ? getImageUrl(c.id) : urlMiniature(c.id)" class="visuel" />
           </div>
         </div>
 
@@ -74,6 +74,7 @@
 
 <script setup>
 import { ref, computed, watch } from "vue";
+import CarteImage from "../fun/CarteImage.vue";
 import ModalShell from "../fun/ModalShell.vue";
 import { textesDataStore } from "@/stores";
 import { getBrowserLanguage } from "@/js/functions/allFonctions";
@@ -160,8 +161,8 @@ async function copier() {
 .piste { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; outline: none; }
 .piste::-webkit-scrollbar { display: none; }
 .slide { flex: none; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-.slide img { display: block; width: 100%; height: 15rem; object-fit: cover; object-position: center; }
-@media (max-width: 480px) { .slide img { height: 13rem; } }
+.visuel { width: 100%; height: 15rem; }
+@media (max-width: 480px) { .visuel { height: 13rem; } }
 .piste:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
 
 .theme { position: absolute; left: 0.6rem; top: 0.6rem; padding: 0.15rem 0.6rem; font-size: 0.72rem; font-weight: 600; color: #fff; border-radius: 9999px; background: rgb(15 23 42 / 0.55); backdrop-filter: blur(4px); pointer-events: none; }

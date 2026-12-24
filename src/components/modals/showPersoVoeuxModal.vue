@@ -10,11 +10,7 @@
     <template #body>
       <GiftReveal>
         <div class="space-y-4 pb-4">
-          <img
-            :src="getImageUrl(imageIndex)"
-            alt=""
-            class="block h-64 w-full rounded-xl object-cover object-center shadow-md sm:h-72"
-          />
+          <CarteImage :src="getImageUrl(imageIndex)" class="h-64 w-full rounded-xl shadow-md sm:h-72" />
           <p class="text-center text-lg leading-relaxed text-gray-800">
             {{ contenu }}
           </p>
@@ -36,6 +32,7 @@
 import { ref, reactive, watchEffect, computed } from "vue";
 import { FwbButton, FwbModal, FwbSelect } from "flowbite-vue";
 import createvoeuxbtn from "../buttons/createvoeuxbtn.vue";
+import CarteImage from "../fun/CarteImage.vue";
 import GiftReveal from "../fun/GiftReveal.vue";
 import KodaPromo from "../fun/KodaPromo.vue";
 import ModalShell from "../fun/ModalShell.vue";
@@ -74,7 +71,7 @@ export default {
   },
   methods: {},
   watch: {},
-  components: { "vue-flip": VueFlip, FwbModal, createvoeuxbtn, GiftReveal, ModalShell, KodaPromo },
+  components: { "vue-flip": VueFlip, FwbModal, createvoeuxbtn, CarteImage, GiftReveal, ModalShell, KodaPromo },
 };
 </script>
 <style lang="scss"  >

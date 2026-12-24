@@ -6,6 +6,7 @@ import createvoeuxbtn from "@/components/buttons/createvoeuxbtn.vue";
 import Loading from "vue-loading-overlay";
 import "vue-loading-overlay/dist/css/index.css";
 import { getVoeuxFormOnline, saveVoeux, printTime } from "../js/firebase/firbaseFunctions";
+import CarteImage from "../components/fun/CarteImage.vue";
 import linkCopyModal from "../components/modals/linkCopyModal.vue";
 
 import { textesDataStore } from "@/stores";
@@ -17,7 +18,7 @@ export default {
   setup(props) {
     const targetRef = ref(null);
     const textesData = ref(textesDataStore());
-    const imageIndex = ref("1");
+    const imageIndex = ref(String(CARTES[0].id));
     const prenom = ref("");
     const monVoeux = ref("");
 
@@ -44,6 +45,7 @@ export default {
     createvoeuxbtn,
     Loading,
     linkCopyModal,
+    CarteImage,
   },
   watch: {
     prenom() { this.erreurChamps = false; },
@@ -161,12 +163,8 @@ checkForm: async function (e) {
               <!-- Aperçu en direct de la carte -->
               <div class="xl:col-span-2">
                 <div class="relative overflow-hidden rounded-2xl border border-white/30 shadow-2xl">
-                  <img
-                    :src="getImageUrl(imageIndex)"
-                    alt=""
-                    class="block h-72 w-full object-cover object-center xl:h-96"
-                  />
-                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-4 pb-3 pt-12 text-white">
+                  <CarteImage :src="getImageUrl(imageIndex)" class="h-72 w-full xl:h-96" />
+                  <div class="bg-slate-900/85 px-4 py-3 text-white">
                     <p class="line-clamp-4 text-center text-sm leading-snug">
                       {{ monVoeux.trim() || textesData.getLocalizedText(22) }}
                     </p>
