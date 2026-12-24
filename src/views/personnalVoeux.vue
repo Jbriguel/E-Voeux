@@ -1,6 +1,7 @@
 <script>
 import pageFooter from "@/components/pageComponents/pageFooter.vue";
 import pageHeader from "@/components/pageComponents/pageHeader.vue";
+import LogoEvoeux from "@/components/pageComponents/LogoEvoeux.vue";
 import { ref, reactive, watchEffect, computed } from "vue";
 import createvoeuxbtn from "@/components/buttons/createvoeuxbtn.vue";
 import Loading from "vue-loading-overlay";
@@ -46,6 +47,7 @@ export default {
     Loading,
     linkCopyModal,
     CarteImage,
+    LogoEvoeux,
   },
   watch: {
     prenom() { this.erreurChamps = false; },
@@ -129,9 +131,7 @@ checkForm: async function (e) {
         <nav
           class="fixed top-0 z-20 flex w-full items-center justify-between bg-gray-900/40 p-1 text-white backdrop-blur-md"
         >
-          <span class="navbar-brand text-white-50 font-medium ml-3"
-            ><i class="fab fa-edge"></i>-<i class="fab fa-vimeo-v"></i>oeux</span
-          >
+          <LogoEvoeux class="ml-3" />
           <a
             class="inline-block mx-8 my-1 mr-4 text-xs font-medium text-center uppercase align-middle"
             href="/"
