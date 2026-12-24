@@ -33,7 +33,11 @@
       <div class="message">
         <p>{{ texteVoeu }}</p>
         <div class="pied">
-          <button type="button" class="autre" :title="t(65)" :aria-label="t(65)" @click="autreMessage">🔀</button>
+          <button type="button" class="autre" @click="autreMessage">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5" />
+            </svg>{{ t(65) }}
+          </button>
           <span class="signature">
             <template v-if="prenomNet">→ {{ prenomNet }}</template>
             <span v-else class="opacity-60">→ {{ t(8) }}…</span>
@@ -88,7 +92,7 @@ const LANGUES = ["fr", "en"];
 
 const piste = ref(null);
 const courant = ref(0); // position de la carte affichée dans la galerie
-const decalage = ref(0); // « autre message » : décale le choix dans la liste du thème
+const decalage = ref(0); // « changer le message » : décale le choix dans la liste du thème
 const language = ref(getBrowserLanguage()); // langue du vœu : celle du navigateur par défaut
 const prenom = ref("");
 const copie = ref(false);
@@ -97,7 +101,7 @@ const carte = computed(() => CARTES[courant.value]);
 const themeCourant = computed(() => carte.value.theme);
 const imageIndex = computed(() => String(carte.value.id));
 
-// Chaque carte a son message, propre à son thème (Noël ↔ Nouvel An) ; « 🔀 » en propose un autre.
+// Chaque carte a son message, propre à son thème (Noël ↔ Nouvel An) ; « Changer le message » en propose un autre.
 const voeuxIndex = computed(() => {
   const liste = VOEUX_PAR_THEME[themeCourant.value];
   const rang = CARTES.filter((c) => c.theme === themeCourant.value).findIndex((c) => c.id === carte.value.id);
@@ -181,10 +185,11 @@ async function copier() {
 
 .message { margin-top: 0.5rem; padding: 0.7rem 0.9rem 0.5rem; text-align: center; border-radius: 0.9rem; background: #f8fafc; }
 .message p { min-height: 4.2rem; font-size: 0.92rem; line-height: 1.5; color: #475569; }
-.pied { display: flex; align-items: center; justify-content: space-between; margin-top: 0.2rem; }
-.signature { font-size: 0.85rem; font-style: italic; color: #64748b; }
-.autre { padding: 0.15rem 0.5rem; font-size: 0.9rem; border-radius: 9999px; background: #e2e8f0; transition: 0.15s; }
-.autre:hover { background: #cbd5e1; }
+.pied { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem 0.75rem; margin-top: 0.4rem; }
+.signature { max-width: 100%; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; font-style: italic; color: #64748b; }
+.autre { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0 0.9rem; font-size: 0.82rem; font-weight: 600; color: #1d4ed8; border: 1.5px solid #bfdbfe; border-radius: 9999px; background: #eff6ff; transition: 0.15s; }
+.autre:hover { background: #dbeafe; }
+.autre:active { transform: scale(0.96); }
 
 .champ { width: 100%; margin-top: 0.8rem; padding: 0.75rem 0.95rem; font-size: 1rem; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 0.8rem; background: #f8fafc; }
 .champ:focus { outline: none; border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgb(37 99 235 / 0.15); }
