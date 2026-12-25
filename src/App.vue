@@ -7,6 +7,7 @@ import MusicToggle from "@/components/fun/MusicToggle.vue";
 import NouvelAnShow from "@/components/fun/NouvelAnShow.vue";
 import { demarrerHorloge } from "@/config/horloge";
 import { getBrowserLanguage } from "@/js/functions/allFonctions";
+import { compterVisiteur } from "@/js/firebase/visiteurs";
 export default {
   components: { Snowfall, SantaFlyby, MusicToggle, NouvelAnShow },
   setup() {
@@ -21,6 +22,7 @@ export default {
     document.documentElement.lang = getBrowserLanguage(); // lecteurs d'écran et traduction automatique
     demarrerHorloge();
     this.getUrlData();
+    setTimeout(compterVisiteur, 3000); // après l'affichage de la page
   },
 };
 </script>

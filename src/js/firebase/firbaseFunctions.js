@@ -1,4 +1,4 @@
-import { chargerFirestore, personnalVoeuxCollection } from "./firebase";
+import { chargerFirestore, personnalVoeuxCollection, anciensVoeuxCollection } from "./firebase";
 import { voeuxData, voeuxDataConverter } from "./voeuxConverter";
 
 //Ajouter un document
@@ -86,7 +86,8 @@ export async function saveVoeux(idVoeux, msgVoeux, prenom, imageIndex) {
 export async function getVoeuxData(idVoeux) {
     console.log("id for doc : ",idVoeux)
     const { db, doc, getDoc } = await chargerFirestore();
-    const docSnap = await getDoc(doc(db, personnalVoeuxCollection,idVoeux))
+    let docSnap = await getDoc(doc(db, personnalVoeuxCollection,idVoeux))
+    if (!docSnap.exists()) docSnap = await getDoc(doc(db, anciensVoeuxCollection, idVoeux));
 
     if (docSnap.exists()) {
         console.log('Document  exist')

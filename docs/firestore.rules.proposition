@@ -1,33 +1,36 @@
-// Règles Firestore PROPOSÉES (non déployées : à coller dans la console Firebase > Firestore > Règles,
-// projet "e-voeux", après avoir comparé avec les règles actuellement en place).
+// Bloc E-VOEUX des règles Firestore du projet "e-voeux".
 //
-// Ce que fait le site : écrire un vœu (création) et le relire par son identifiant. Rien d'autre.
-// Les collections de visiteurs (visiteurs_dec2024, paysDesVisiteurs_dec2024) ne sont plus utilisées : accès fermé.
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
+// ATTENTION : cette base est PARTAGÉE avec KODA Tech. Ne jamais publier ce bloc seul, il fermerait la boutique :
+// l'insérer dans les règles en place, juste avant « Toute autre collection : fermée ».
+// Le bloc personnalsVoeuxCollection_dec2024, déjà en place, reste nécessaire pour ouvrir les anciens liens.
+// Le garder aussi dans le fichier de règles de KODA, sinon la prochaine publication de KODA l'effacera.
 
-    match /personnalsVoeuxCollection_dec2024/{voeuId} {
-      // Lecture d'un vœu connu par son identifiant, mais pas de liste de tous les vœux.
+    // ─── E-VOEUX ─────────────────────────────────────────────────────
+    // Vœux personnalisés : création, puis lecture par identifiant (le lien). Jamais de liste publique.
+    match /personnalsVoeuxCollection2027/{voeuId} {
       allow get: if true;
-      allow list: if false;
-
-      // Création uniquement, avec les 4 champs attendus et des tailles raisonnables.
       allow create: if request.resource.data.keys().hasOnly(['id', 'prenom', 'contenu', 'imageIndex'])
         && request.resource.data.id == voeuId
         && request.resource.data.prenom is string
         && request.resource.data.prenom.size() > 0 && request.resource.data.prenom.size() <= 40
         && request.resource.data.contenu is string
         && request.resource.data.contenu.size() > 0 && request.resource.data.contenu.size() <= 500
-        && request.resource.data.imageIndex is string
-        && request.resource.data.imageIndex.size() <= 3;
-
-      allow update, delete: if false;
+        && request.resource.data.imageIndex is string && request.resource.data.imageIndex.size() <= 3;
     }
-
-    // Tout le reste est fermé.
-    match /{document=**} {
-      allow read, write: if false;
+    // Visiteurs : ajout seulement, sans adresse IP. Lecture réservée à la console Firebase.
+    match /visiteurs_dec2026/{visiteId} {
+      allow create: if request.resource.data.keys().hasOnly(['pays', 'ville', 'langue', 'date'])
+        && request.resource.data.pays is string && request.resource.data.pays.matches('^[A-Z]{2}$')
+        && request.resource.data.ville is string && request.resource.data.ville.size() <= 80
+        && request.resource.data.langue in ['fr', 'en']
+        && request.resource.data.date == request.time;
     }
-  }
-}
+    // Total par pays : augmente de 1 en 1.
+    match /paysDesVisiteurs_dec2026/{pays} {
+      allow create: if pays.matches('^[A-Z]{2}$')
+        && request.resource.data.keys().hasOnly(['pays', 'visiteurs'])
+        && request.resource.data.pays == pays && request.resource.data.visiteurs == 1;
+      allow update: if request.resource.data.keys().hasOnly(['pays', 'visiteurs'])
+        && request.resource.data.pays == pays
+        && request.resource.data.visiteurs == resource.data.visiteurs + 1;
+    }
