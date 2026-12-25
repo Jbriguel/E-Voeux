@@ -56,14 +56,8 @@ props:
   -o-transition: 500ms linear;
   transition: 500ms linear;
  
-  width: 250px; /* Taille par défaut */
-}
-
-/* Pour les écrans mobiles ou de taille inférieure à une certaine limite */
-@media (max-width: 767px) {
-  .element {
-    width: 100%; /* Taille large pour les écrans mobiles */
-  }
+  width: min(100%, 300px);
+  min-height: 3rem;
 }
 
 .buttonCreateVoeux::before {

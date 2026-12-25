@@ -10,8 +10,8 @@
     <template #body>
       <GiftReveal>
         <div class="space-y-4 pb-4">
-          <CarteImage :src="getImageUrl(imageIndex)" class="h-64 w-full rounded-xl shadow-md sm:h-72" />
-          <p class="text-center text-lg leading-relaxed text-gray-800">
+          <CarteImage :src="getImageUrl(imageIndex)" class="h-[clamp(11rem,42vh,20rem)] w-full rounded-xl shadow-md" />
+          <p class="break-words text-center text-base leading-relaxed text-gray-800 sm:text-lg">
             {{ textesData.getVoeuxText(parseInt(voeuxIndex, 10) - 1, lang) }}
           </p>
           <p class="text-right text-sm italic text-gray-500">→ {{ prenom }}</p>

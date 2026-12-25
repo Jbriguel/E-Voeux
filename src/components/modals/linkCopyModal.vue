@@ -4,7 +4,7 @@
       <div class="flex items-center text-lg text-slate-900">{{ textesData.getLocalizedText(27) }}</div>
     </template>
     <template #body>
-      <div class="w-full p-1 mx-2">
+      <div class="w-full p-1">
           <input
             type="text"
             readonly

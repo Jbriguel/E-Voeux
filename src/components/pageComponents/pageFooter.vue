@@ -1,6 +1,6 @@
 <template>
   <footer
-    class="z-20 flex w-full justify-center bg-gray-900/40 px-3 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] text-gray-200 backdrop-blur-md"
+    class="pied-page z-20 flex w-full justify-center bg-gray-900/40 px-3 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] text-gray-200 backdrop-blur-md"
   >
     <p class="text-center text-[11px] leading-tight sm:text-sm">
       <i class="far fa-copyright text-secondary"></i>&nbsp;{{ textesData.getLocalizedText(3) }}
@@ -22,3 +22,8 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+/* Téléphone couché : le pied de page ne reste pas collé, il cacherait le contenu. */
+@media (max-height: 500px) { .pied-page { position: relative; } }
+</style>

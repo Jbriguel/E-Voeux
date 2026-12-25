@@ -133,11 +133,11 @@ checkForm: async function (e) {
         >
           <LogoEvoeux class="ml-3" />
           <a
-            class="inline-block mx-8 my-1 mr-4 text-xs font-medium text-center uppercase align-middle"
+            class="accueil-lien inline-block my-1 text-xs font-medium text-center uppercase align-middle"
             href="/"
           >
             <button
-              class="px-6 py-2 font-medium text-blue-100 rounded bg-gradient-to-br from-red-600 to-red-400"
+              class="min-h-[2.5rem] px-5 py-2 font-medium text-blue-100 rounded bg-gradient-to-br from-red-600 to-red-400"
             >
             {{ textesData.getLocalizedText(25) }}
             </button></a
@@ -146,26 +146,26 @@ checkForm: async function (e) {
       </header>
       <main  >
          
-        <div class="mt-5 md:p-4 p-2 bg-transparent flex items-center justify-center">
+        <div class="mt-9 md:p-4 px-3 py-2 bg-transparent flex items-center justify-center">
           <div class="w-full mx-auto">
             <h1
               class="topText text-center bg-gradient-to-r from-green-300 via-blue-200 to-purple-200 bg-clip-text text-3xl font-extrabold text-transparent sm:text-5xl"
             >
             {{ textesData.getLocalizedText(20) }}
             </h1>
-            <p class="my-4 text-center text-white md:text-lg text-md">
+            <p class="my-3 text-center text-white md:text-lg text-md">
               <span class="font-medium text-center"
                 > {{ textesData.getLocalizedText(21) }}</span
               >
             </p>
             <!--  -->
-            <div class="mx-auto grid max-w-5xl gap-6 xl:grid-cols-5">
+            <div class="mx-auto grid max-w-5xl gap-4 md:grid-cols-5 md:gap-6">
               <!-- Aperçu en direct de la carte -->
-              <div class="xl:col-span-2">
+              <div class="md:col-span-2">
                 <div class="relative overflow-hidden rounded-2xl border border-white/30 shadow-2xl">
-                  <CarteImage :src="getImageUrl(imageIndex)" class="h-72 w-full xl:h-96" />
+                  <CarteImage :src="getImageUrl(imageIndex)" class="h-[clamp(11rem,30vh,18rem)] w-full md:h-[clamp(13rem,42vh,24rem)]" />
                   <div class="bg-slate-900/85 px-4 py-3 text-white">
-                    <p class="line-clamp-4 text-center text-sm leading-snug">
+                    <p class="line-clamp-4 break-words text-center text-sm leading-snug">
                       {{ monVoeux.trim() || textesData.getLocalizedText(22) }}
                     </p>
                     <p v-if="prenom.trim()" class="mt-1 text-right text-xs italic opacity-90">→ {{ prenom }}</p>
@@ -174,7 +174,7 @@ checkForm: async function (e) {
               </div>
 
               <!-- Formulaire -->
-              <div class="xl:col-span-3">
+              <div class="md:col-span-3">
                 <form
                   novalidate
                   class="space-y-4 rounded-2xl border border-white/20 bg-slate-900/50 p-4 shadow-xl backdrop-blur-md sm:p-6"
@@ -186,7 +186,7 @@ checkForm: async function (e) {
                       <select
                         id="imagesListe"
                         v-model="imageIndex"
-                        class="w-full rounded-lg border-transparent bg-gray-100 px-4 py-3 text-sm text-slate-700 focus:border-blue-400 focus:ring focus:ring-blue-300/40"
+                        class="w-full rounded-lg border-transparent bg-gray-100 px-4 py-3 text-base text-slate-700 sm:text-sm focus:border-blue-400 focus:ring focus:ring-blue-300/40"
                       >
                         <optgroup :label="textesData.getLocalizedText(52)">
                           <option v-for="(c, i) in cartesNoel" :key="c.id" :value="String(c.id)">{{ textesData.getLocalizedText(54) }} {{ i + 1 }}</option>
@@ -205,7 +205,7 @@ checkForm: async function (e) {
                         maxlength="40"
                         autocomplete="given-name"
                         :placeholder="textesData.getLocalizedText(8)"
-                        class="w-full rounded-lg border-transparent bg-gray-100 px-4 py-3 text-sm text-slate-700 placeholder-gray-400/70 focus:border-blue-400 focus:ring focus:ring-blue-300/40"
+                        class="w-full rounded-lg border-transparent bg-gray-100 px-4 py-3 text-base text-slate-700 sm:text-sm placeholder-gray-400/70 focus:border-blue-400 focus:ring focus:ring-blue-300/40"
                       />
                     </div>
                   </div>
@@ -217,7 +217,7 @@ checkForm: async function (e) {
                       v-model="monVoeux"
                       maxlength="500"
                       :placeholder="textesData.getLocalizedText(22)"
-                      class="block h-48 w-full rounded-lg border-transparent bg-gray-100 px-4 py-3 text-sm text-slate-700 placeholder-gray-400/70 focus:border-blue-400 focus:ring focus:ring-blue-300/40"
+                      class="block h-36 w-full sm:h-48 rounded-lg border-transparent bg-gray-100 px-4 py-3 text-base text-slate-700 sm:text-sm placeholder-gray-400/70 focus:border-blue-400 focus:ring focus:ring-blue-300/40"
                     ></textarea>
                     <div class="mt-1 flex items-start justify-between gap-3 text-xs text-gray-200">
                       <p>{{ textesData.getLocalizedText(23) }}</p>
@@ -271,4 +271,10 @@ checkForm: async function (e) {
 
 
 
+</style>
+
+<style scoped>
+/* Laisse la place au bouton musique, dans la barre du haut sur téléphone. */
+.accueil-lien { margin-right: 1rem; }
+@media (max-width: 640px), (max-height: 500px) { .accueil-lien { margin-right: 3.25rem; } }
 </style>

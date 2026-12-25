@@ -13,7 +13,7 @@ export const textesDataStore = defineStore('textesData', {
         "Partager via WhatsApp",
         "Choisir l'image",
         "Choisir le vœu",
-        "Votre prenom",
+        "Votre prénom",
         "Fermer"
         , "Créez et Partagez Vos Vœux Personnalisés!",
         "Essayer Aussi",

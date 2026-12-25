@@ -1,5 +1,5 @@
 <template>
-  <ModalShell persistent @close="$emit('close')">
+  <ModalShell persistent feuille @close="$emit('close')">
     <template #header>
       <div class="flex items-center gap-2 text-lg font-semibold text-slate-700">
         <span aria-hidden="true">🎁</span>{{ t(18) }}
@@ -7,7 +7,9 @@
     </template>
 
     <template #body>
+      <div class="creation">
       <!-- Galerie : la carte en grand, on glisse (ou on touche les flèches) pour passer à la suivante -->
+      <div>
       <div class="galerie" role="region" :aria-label="t(56)">
         <div ref="piste" class="piste" tabindex="0" @scroll.passive="surDefilement"
           @keydown.left.prevent="aller(courant - 1)" @keydown.right.prevent="aller(courant + 1)">
@@ -28,6 +30,7 @@
       <div class="points" aria-hidden="true">
         <span v-for="(c, i) in CARTES" :key="c.id" :class="['point', { actif: i === courant }]"></span>
       </div>
+      </div>
 
       <!-- Message de la carte, avec la signature -->
       <div class="message">
@@ -44,8 +47,13 @@
           </span>
         </div>
       </div>
+      </div>
+    </template>
 
-      <input id="prenom" v-model="prenom" type="text" maxlength="40" autocomplete="given-name" :placeholder="t(59)"
+    <template #footer>
+      <!-- Toujours visible : le prénom et le partage ne défilent pas avec la carte -->
+      <div class="actions">
+      <input id="prenom" ref="champPrenom" v-model="prenom" type="text" maxlength="40" autocomplete="given-name" enterkeyhint="done" @keydown.enter="$event.target.blur()" :placeholder="t(59)"
         :aria-label="t(8)" class="champ" />
 
       <div class="envoi">
@@ -53,7 +61,7 @@
           media="https://e-voeux.web.app/partage-evoeux.jpg" class="wa-lien">
           <span class="bouton wa">{{ t(5) }} <i class="fab fa-whatsapp" aria-hidden="true"></i></span>
         </ShareNetwork>
-        <span v-else class="bouton off wa-lien">{{ t(5) }} <i class="fas fa-ban" aria-hidden="true"></i></span>
+        <button v-else type="button" class="bouton off indice wa-lien" @click="champPrenom?.focus()">{{ t(60) }}</button>
 
         <button type="button" class="bouton second" :disabled="!peutPartager" :title="t(61)" :aria-label="t(61)" @click="copier">
           <i class="fas fa-copy" aria-hidden="true"></i>
@@ -64,20 +72,14 @@
         </ShareNetwork>
         <span v-else class="bouton off petit"><i class="fas fa-ban" aria-hidden="true"></i></span>
       </div>
-      <p class="mt-2 h-4 text-center text-xs" aria-live="polite">
-        <span v-if="copie" class="text-green-600">{{ t(63) }}</span>
-        <span v-else-if="!peutPartager" class="text-slate-400">{{ t(60) }}</span>
-      </p>
-    </template>
-
-    <template #footer>
-      <button type="button" class="fermer" @click="$emit('close')">{{ t(9) }}</button>
+      <p class="aide" aria-live="polite"><span v-if="copie">{{ t(63) }}</span></p>
+      </div>
     </template>
   </ModalShell>
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import CarteImage from "../fun/CarteImage.vue";
 import ModalShell from "../fun/ModalShell.vue";
 import { textesDataStore } from "@/stores";
@@ -91,6 +93,7 @@ const t = (i) => textesData.getLocalizedText(i);
 const LANGUES = ["fr", "en"];
 
 const piste = ref(null);
+const champPrenom = ref(null);
 const courant = ref(0); // position de la carte affichée dans la galerie
 const decalage = ref(0); // « changer le message » : décale le choix dans la liste du thème
 const language = ref(getBrowserLanguage()); // langue du vœu : celle du navigateur par défaut
@@ -127,9 +130,24 @@ const proche = (i) => Math.abs(i - courant.value) <= 1;
 
 watch(courant, () => (decalage.value = 0));
 
+// Téléphone tourné ou fenêtre redimensionnée : la carte choisie reste affichée, bien centrée.
+let largeur = 0;
+let observateur;
+onMounted(() => {
+  largeur = piste.value.clientWidth;
+  observateur = new ResizeObserver(() => {
+    const p = piste.value;
+    if (!p || p.clientWidth === largeur) return;
+    largeur = p.clientWidth;
+    p.scrollTo({ left: courant.value * largeur, behavior: "instant" });
+  });
+  observateur.observe(piste.value);
+});
+onBeforeUnmount(() => observateur?.disconnect());
+
 function surDefilement() {
   const p = piste.value;
-  if (p?.clientWidth) courant.value = Math.min(CARTES.length - 1, Math.max(0, Math.round(p.scrollLeft / p.clientWidth)));
+  if (p?.clientWidth && p.clientWidth === largeur) courant.value = Math.min(CARTES.length - 1, Math.max(0, Math.round(p.scrollLeft / p.clientWidth)));
 }
 function aller(i) {
   const p = piste.value;
@@ -165,38 +183,43 @@ async function copier() {
 .piste { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; outline: none; }
 .piste::-webkit-scrollbar { display: none; }
 .slide { flex: none; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-.visuel { width: 100%; height: 15rem; }
-@media (max-width: 480px) { .visuel { height: 13rem; } }
+.visuel { width: 100%; height: clamp(9rem, 100vh - 28.5rem, 19rem); height: clamp(9rem, 100dvh - 28.5rem, 19rem); }
 .piste:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
 
 .theme { position: absolute; left: 0.6rem; top: 0.6rem; padding: 0.15rem 0.6rem; font-size: 0.72rem; font-weight: 600; color: #fff; border-radius: 9999px; background: rgb(15 23 42 / 0.55); backdrop-filter: blur(4px); pointer-events: none; }
 .langues { position: absolute; top: 0.6rem; right: 0.6rem; display: inline-flex; padding: 0.15rem; border-radius: 9999px; background: rgb(15 23 42 / 0.55); backdrop-filter: blur(4px); }
-.langue { padding: 0.15rem 0.6rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; color: #e2e8f0; }
+.langue { min-width: 2.4rem; min-height: 2rem; padding: 0 0.6rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; color: #e2e8f0; }
 .langue.actif { color: #0f172a; background: #fff; }
 
-.fleche { position: absolute; top: 50%; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-top: -1.2rem; padding-bottom: 0.2rem; font-size: 2.1rem; font-weight: 300; line-height: 1; color: #fff; border-radius: 9999px; background: rgb(15 23 42 / 0.5); backdrop-filter: blur(4px); transition: 0.15s; }
+.fleche { position: absolute; top: 50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-top: -1.375rem; padding-bottom: 0.2rem; font-size: 2.1rem; font-weight: 300; line-height: 1; color: #fff; border-radius: 9999px; background: rgb(15 23 42 / 0.5); backdrop-filter: blur(4px); transition: 0.15s; }
 .fleche:hover { background: rgb(15 23 42 / 0.75); }
 .fleche.gauche { left: 0.5rem; }
 .fleche.droite { right: 0.5rem; }
 
-.points { display: flex; justify-content: center; gap: 0.3rem; margin: 0.6rem 0 0.2rem; }
+.points { display: flex; justify-content: center; gap: 0.3rem; margin: 0.6rem 0 0; }
 .point { width: 0.4rem; height: 0.4rem; border-radius: 9999px; background: #cbd5e1; transition: 0.2s; }
 .point.actif { width: 1.1rem; background: #2563eb; }
 
-.message { margin-top: 0.5rem; padding: 0.7rem 0.9rem 0.5rem; text-align: center; border-radius: 0.9rem; background: #f8fafc; }
+.creation { display: grid; gap: 0.6rem; }
+.creation > * { min-width: 0; }
+.message { padding: 0.7rem 0.9rem 0.5rem; text-align: center; border-radius: 0.9rem; background: #f8fafc; }
 .message p { min-height: 4.2rem; font-size: 0.92rem; line-height: 1.5; color: #475569; }
 .pied { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem 0.75rem; margin-top: 0.4rem; }
 .signature { max-width: 100%; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; font-style: italic; color: #64748b; }
-.autre { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0 0.9rem; font-size: 0.82rem; font-weight: 600; color: #1d4ed8; border: 1.5px solid #bfdbfe; border-radius: 9999px; background: #eff6ff; transition: 0.15s; }
+.autre { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.9rem; font-size: 0.82rem; font-weight: 600; color: #1d4ed8; border: 1.5px solid #bfdbfe; border-radius: 9999px; background: #eff6ff; transition: 0.15s; }
 .autre:hover { background: #dbeafe; }
 .autre:active { transform: scale(0.96); }
 
-.champ { width: 100%; margin-top: 0.8rem; padding: 0.75rem 0.95rem; font-size: 1rem; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 0.8rem; background: #f8fafc; }
+.champ { width: 100%; min-width: 0; padding: 0.7rem 0.95rem; font-size: 1rem; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 0.8rem; background: #f8fafc; }
 .champ:focus { outline: none; border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgb(37 99 235 / 0.15); }
 
-.envoi { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.champ::placeholder { font-size: 0.92rem; }
+.actions { position: relative; display: grid; gap: 0.6rem; }
+.envoi { display: flex; gap: 0.5rem; min-width: 0; }
+.aide { position: absolute; bottom: calc(100% + 1.1rem); left: 0; right: 0; text-align: center; pointer-events: none; }
+.aide span { display: inline-block; padding: 0.35rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #fff; border-radius: 9999px; background: #15803d; box-shadow: 0 4px 12px rgb(15 23 42 / 0.3); }
 .wa-lien { display: block; flex: 1; min-width: 0; }
-.bouton { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3rem; padding: 0 0.9rem; font-size: 0.9rem; font-weight: 600; border-radius: 0.8rem; transition: 0.15s; }
+.bouton { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3rem; padding: 0 0.9rem; font-size: 0.9rem; font-weight: 600; line-height: 1.2; text-align: center; border-radius: 0.8rem; transition: 0.15s; }
 .bouton.wa { color: #fff; background: #22c55e; }
 .bouton.wa:hover { background: #16a34a; }
 .bouton.fb { color: #fff; background: #2563eb; width: 3rem; padding: 0; }
@@ -205,10 +228,23 @@ async function copier() {
 .bouton.second:hover:not(:disabled) { background: #0f172a; }
 .bouton.second:disabled { opacity: 0.35; cursor: not-allowed; }
 .bouton.off { color: #94a3b8; border: 1.5px dashed #cbd5e1; cursor: not-allowed; }
+.bouton.off.indice { font-size: 0.78rem; font-weight: 500; color: #64748b; cursor: pointer; }
 .bouton.off.petit { width: 3rem; padding: 0; }
 
-.fermer { width: 100%; padding: 0.7rem; font-weight: 600; color: #475569; border-radius: 0.75rem; background: #f1f5f9; transition: 0.15s; }
-.fermer:hover { background: #e2e8f0; }
+@media (max-width: 359px) { .envoi:has(.indice) .petit { display: none; } }
+@media (max-width: 575px) {
+  .message { padding: 0.6rem 0.7rem 0.5rem; }
+  .message p { min-height: 0; }
+}
+/* Téléphone couché : la carte à gauche, le message à droite, prénom et partage sur une seule ligne. */
+@media (min-width: 576px) and (max-height: 500px) {
+  .creation { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .visuel { height: clamp(8rem, 47vh, 15rem); height: clamp(8rem, 47dvh, 15rem); }
+  .points { margin-top: 0.4rem; }
+  .message { display: flex; flex-direction: column; justify-content: center; }
+  .message p { min-height: 0; }
+  .actions { grid-template-columns: 1fr 1.2fr; }
+}
 
-.langue:focus-visible, .fleche:focus-visible, .autre:focus-visible, .bouton:focus-visible, .fermer:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.langue:focus-visible, .fleche:focus-visible, .autre:focus-visible, .bouton:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 </style>

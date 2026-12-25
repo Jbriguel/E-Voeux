@@ -83,7 +83,8 @@ onBeforeUnmount(() => {
   transition: 0.2s;
 }
 .music:hover { background: rgb(15 23 42 / 0.7); }
-@media (max-width: 640px) { .music { bottom: auto; top: 3.1rem; } }
+/* Téléphone (debout ou couché) : dans la barre du haut, pour ne rien recouvrir. */
+@media (max-width: 640px), (max-height: 500px) { .music { bottom: auto; top: 0.3rem; right: 0.5rem; width: 2.5rem; height: 2.5rem; } }
 .music:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
 .music.on { background: rgb(220 38 38 / 0.75); animation: pulse-music 2s ease-in-out infinite; }
 .barre {

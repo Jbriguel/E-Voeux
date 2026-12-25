@@ -161,21 +161,21 @@ export default {
 
     <div class="mix-blend-multiply fixed inset-0 bg-slate-900 bg-opacity-30"></div>
    <div
-      class="relative min-h-screen md:flex items-center justify-center content-center text-white"
+      class="accueil relative flex flex-col items-center justify-center text-white"
     >
       <pageHeader class="fixed w-full top-0" />
-      <main class="md:my-12 my-10 bg-transparent">
+      <main class="contenu w-full bg-transparent">
         <div
-          class="mx-2 max-w-screen-xl px-4 py-10 flex items-center"
+          class="mx-auto flex w-full max-w-screen-xl items-center justify-center px-4"
         >
-          <div class="mx-2 w-full md:max-w-3xl text-center">
+          <div class="w-full text-center md:max-w-3xl">
             <h1
               class="topText font-extrabold py-2 bg-gradient-to-r from-green-300 via-blue-200 to-purple-200 bg-clip-text text-3xl text-transparent sm:text-5xl"
             >
             {{ textesData.getLocalizedText(apresMinuit ? 43 : 1) }}
 
               <span
-                class="sm:block sm:mt-3 text-3xl font-extrabold text-transparent sm:text-5xl topText"
+                class="annee sm:block sm:mt-3 text-3xl font-extrabold text-transparent sm:text-5xl topText"
               >
                 {{ annee }}
               </span>
@@ -187,7 +187,7 @@ export default {
 
             <CompteARebours />
 
-            <div class="mt-6 md:mx-4 mx-1">
+            <div class="choix mt-7">
               <button
                 @click="showModal"
                 class="animate-bounce button"
@@ -212,7 +212,6 @@ export default {
         </div>
       </main>
 
-      <div class="h-14 md:hidden" aria-hidden="true"></div>
       <pageFooter class="fixed bottom-0" />
     </div>  
   </section>
@@ -291,19 +290,24 @@ body {
     0 2px 4px rgb(0 0 0 / 0.25);
   transition: 0.2s;
   will-change: transform;
-  width: 300px;
+  width: min(100%, 300px);
+  min-height: 3rem;
 }
 
-/* Media query pour les appareils mobiles */
-@media screen and (max-width: 768px) {
-  .button {
-    width: 100%;
-    /* Vous pouvez ajuster la largeur selon vos besoins */
-    max-width: 250px;
-    /* Optionnel : définissez une largeur maximale */
-    margin: 0 auto;
-    /* Centrer le bouton */
-  }
+/* Place réservée à l'en-tête et au pied de page, qui sont fixes. */
+.accueil { min-height: 100vh; min-height: 100dvh; }
+.contenu { padding: 5rem 0 4.5rem; }
+
+/* Téléphone couché : titre sur une ligne, boutons côte à côte, pied de page à la suite. */
+@media (min-width: 576px) and (max-height: 500px) {
+  .contenu { padding: 3.75rem 0 1rem; }
+  .contenu h1, .annee { font-size: 2rem; line-height: 1.2; }
+  .contenu h1 { padding: 0; }
+  .contenu h1 + p { margin-top: 0.25rem; font-size: 1rem; }
+  .annee { display: inline; }
+  .contenu :deep([role="timer"]) { margin-top: 0.5rem; }
+  .choix { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: 1.25rem; }
+  .choix > * { flex: 0 1 300px; margin: 0; }
 }
 
 .button:active {
